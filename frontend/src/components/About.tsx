@@ -1,140 +1,119 @@
 import React, { useEffect, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
-import { FaBolt, FaBullseye, FaRocket } from 'react-icons/fa';
+import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { FiZap, FiTarget, FiRefreshCw } from 'react-icons/fi';
 import { useTranslation } from '../context/LanguageContext';
-import { useFadeIn } from '../hooks/useFadeIn';
-import StickyScene from './StickyScene';
-import { fadeOnly, staggerParent, fadeRise, cardHover, viewportOnce } from '../motion/shared';
+import { fadeRise, popIn, staggerParent, trackSpot, viewportOnce } from '../motion/shared';
+import SplitText from '../motion/SplitText';
+import PixelArt from '../pixel/PixelArt';
+import { DESK_GRID, PALETTE } from '../pixel/sprites';
+import { AboutStrings } from '../types';
 
-const About: React.FC = () => {
-  const ref = useFadeIn();
-  const { t, lang } = useTranslation();
-  const reduce = useReducedMotion();
-  const stats = t('about.stats') as { num: string; label: string }[];
-  const statsRef = useRef<HTMLDivElement>(null);
+const PRINCIPLE_ICONS = [FiZap, FiTarget, FiRefreshCw];
+const PRINCIPLE_VARIANTS = ['v-light', 'v-blue', 'v-ink'];
 
-  // Contatori animati 0 → valore quando le stats entrano in vista
+/** Conta da 0 al valore quando le statistiche entrano in vista. */
+function useCountUp(root: React.RefObject<HTMLElement>, reduce: boolean | null) {
   useEffect(() => {
-    const root = statsRef.current;
-    if (!root) return;
-    const els = Array.from(root.querySelectorAll<HTMLElement>('[data-count]'));
+    const el = root.current;
+    if (!el) return;
+    const nums = Array.from(el.querySelectorAll<HTMLElement>('[data-count]'));
     if (reduce) {
-      els.forEach((el) => { el.textContent = el.dataset.count || '0'; });
+      nums.forEach((n) => { n.textContent = n.dataset.count || '0'; });
       return;
     }
-    let done = false;
-    const animate = () => {
-      if (done) return;
-      done = true;
+    let raf = 0;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      io.disconnect();
       const start = performance.now();
-      const dur = 1500;
       const tick = (now: number) => {
-        const p = Math.min((now - start) / dur, 1);
+        const p = Math.min((now - start) / 1200, 1);
         const e = 1 - Math.pow(1 - p, 4);
-        els.forEach((el) => {
-          el.textContent = String(Math.round(Number(el.dataset.count || '0') * e));
-        });
-        if (p < 1) requestAnimationFrame(tick);
+        nums.forEach((n) => { n.textContent = String(Math.round(Number(n.dataset.count || '0') * e)); });
+        if (p < 1) raf = requestAnimationFrame(tick);
       };
-      requestAnimationFrame(tick);
-    };
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          animate();
-          io.disconnect();
-        }
-      },
-      { threshold: 0.3 }
-    );
-    io.observe(root);
-    return () => io.disconnect();
-  }, [reduce]);
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el);
+    return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [root, reduce]);
+}
 
-  const principles = lang === 'it'
-    ? [
-      { icon: <FaBolt size={20} />, title: 'Spedire in produzione', desc: '13 progetti live: il codice conta quando gira online, non su localhost.' },
-      { icon: <FaBullseye />, title: 'Semplicità intenzionale', desc: 'Clean code, separazione delle responsabilità, niente over-engineering.' },
-      { icon: <FaRocket size={20} />, title: 'Iterazione continua', desc: 'Feedback reali, deploy rapidi, miglioramenti misurabili sprint dopo sprint.' },
-    ]
-    : [
-      { icon: <FaBolt size={20} />, title: 'Ship to production', desc: '13 live projects: code counts when it runs online, not on localhost.' },
-      { icon: <FaBullseye />, title: 'Intentional simplicity', desc: 'Clean code, separation of concerns, no over-engineering.' },
-      { icon: <FaRocket size={20} />, title: 'Continuous iteration', desc: 'Real feedback, fast deploys, measurable improvements sprint after sprint.' },
-    ];
+const About: React.FC = () => {
+  const { t } = useTranslation();
+  const reduce = useReducedMotion();
+  const about = t('about') as AboutStrings;
+  const statsRef = useRef<HTMLDivElement>(null);
+  const artRef = useRef<HTMLDivElement>(null);
+  // la parola fantasma scivola di lato mentre la sezione scorre
+  const { scrollYProgress } = useScroll({ target: artRef, offset: ['start end', 'end start'] });
+  const ghostX = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [90, -90]);
+  useCountUp(statsRef, reduce);
+
+  const reveal = {
+    initial: reduce ? false : 'hidden',
+    whileInView: 'show',
+    viewport: viewportOnce,
+  } as const;
 
   return (
-    <motion.section
-      id="about"
-      ref={ref}
-      className={`fade-in${reduce ? '' : ' overlap-about'}`}
-      variants={fadeOnly}
-      initial={reduce ? false : 'hidden'}
-      whileInView="show"
-      viewport={viewportOnce}
-    >
-      <StickyScene
-        label={t('about.kicker') as string}
-        heightVh={220}
-        mode="accumulate"
-        windows={[[0.02, 0.2], [0.34, 0.58], [0.66, 0.94]]}
-        phases={[
-          <div key="p1" style={{ textAlign: 'center', maxWidth: 760 }}>
-            <span className="section-kicker" style={{ justifyContent: 'center', marginBottom: '1rem' }}>{t('about.kicker') as string}</span>
-            <p className="sticky-text-sm">{t('about.p1') as string}</p>
-          </div>,
-          <p key="p2" className="sticky-text-sm">{t('about.p2') as string}</p>,
-          <p key="p3" className="sticky-text-sm">{t('about.p3') as string}</p>,
-        ]}
-      />
-      <motion.div
-        className="about-stats"
-        ref={statsRef}
-        variants={staggerParent(0.1)}
-        initial={reduce ? false : 'hidden'}
-        whileInView="show"
-        viewport={viewportOnce}
-      >
-        {stats.map((s) => {
-          const m = s.num.match(/^(\d+)(.*)$/);
-          return (
-            <motion.div
-              key={s.label}
-              className="stat-card"
-              variants={fadeRise}
-              whileHover={reduce ? undefined : cardHover}
-            >
-              <div className="stat-num">
-                {m ? (
-                  <><span data-count={m[1]}>0</span>{m[2]}</>
-                ) : (s.num)}
-              </div>
-              <div className="stat-label">{s.label}</div>
+    <section id="about" className="section">
+      <div className="container">
+        <div className="about-grid">
+          <motion.div className="about-copy" variants={staggerParent(0.08)} {...reveal}>
+            <motion.span className="px-badge" variants={popIn}>{about.kicker}</motion.span>
+            <SplitText parts={[{ text: about.titleMuted, className: 'muted-lead' }, { text: about.title }]} />
+            <motion.p className="section-lead" variants={fadeRise}>{about.lead}</motion.p>
+            <motion.div className="about-body" variants={fadeRise}>
+              <p>{about.p1}</p>
+              <p>{about.p2}</p>
+              <p>{about.p3}</p>
             </motion.div>
-          );
-        })}
-      </motion.div>
-      <motion.div
-        className="principles"
-        variants={staggerParent(0.1)}
-        initial={reduce ? false : 'hidden'}
-        whileInView="show"
-        viewport={viewportOnce}
-      >
-        {principles.map((p) => (
-          <motion.div
-            key={p.title}
-            className="principle-card"
-            variants={fadeRise}
-            whileHover={reduce ? undefined : cardHover}
-          >
-            <div className="principle-icon">{p.icon}</div>
-            <h3>{p.title}</h3>
-            <p>{p.desc}</p>
           </motion.div>
-        ))}
-      </motion.div>
-    </motion.section>
+
+          <motion.div className="about-art" ref={artRef} variants={fadeRise} {...reveal}>
+            <motion.span className="ghost-word" aria-hidden="true" style={{ x: ghostX }}>PICCIOLI</motion.span>
+            <PixelArt grid={DESK_GRID} palette={PALETTE} />
+          </motion.div>
+        </div>
+
+        <motion.div className="stats-grid" ref={statsRef} variants={staggerParent(0.08)} {...reveal}>
+          {about.stats.map((s) => {
+            const m = s.num.match(/^(\d+)(.*)$/);
+            return (
+              <motion.div key={s.label} className="stat px-frame v-light" variants={fadeRise}>
+                <div className="stat-num">
+                  {m ? <><span data-count={m[1]}>{reduce ? m[1] : '0'}</span>{m[2]}</> : s.num}
+                </div>
+                <div className="stat-label mono">{s.label}</div>
+              </motion.div>
+            );
+          })}
+        </motion.div>
+
+        <motion.div className="principles" variants={staggerParent(0.08)} {...reveal}>
+          {about.principles.map((p, i) => {
+            const Icon = PRINCIPLE_ICONS[i % PRINCIPLE_ICONS.length];
+            return (
+              <motion.article
+                key={p.title}
+                className={`principle px-frame has-spot ${PRINCIPLE_VARIANTS[i % PRINCIPLE_VARIANTS.length]}`}
+                variants={fadeRise}
+                onPointerMove={trackSpot}
+              >
+                <span className="spot" aria-hidden="true" />
+                <div className="card-top">
+                  <span className="mono">{String(i + 1).padStart(2, '0')}</span>
+                  <motion.span className="card-icon" variants={popIn}><Icon size={18} aria-hidden="true" /></motion.span>
+                </div>
+                <h3>{p.title}</h3>
+                <p>{p.desc}</p>
+              </motion.article>
+            );
+          })}
+        </motion.div>
+      </div>
+    </section>
   );
 };
 

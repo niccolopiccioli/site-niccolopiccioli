@@ -164,18 +164,6 @@ export const PROJECTS: ProjectRecord[] = [
     github: 'https://github.com/niccolopiccioli/ready-layout',
     category: 'Tool',
   },
-  {
-    slug: 'taskflow-pro',
-    title: { it: 'TaskFlow Pro', en: 'TaskFlow Pro' },
-    desc: {
-      it: 'Evoluzione del task manager per team: board, automazioni e viste produttività in un workspace unico e minimale.',
-      en: 'Evolved team task manager: boards, automations and productivity views in one minimal workspace.',
-    },
-    tags: ['Next.js', 'TypeScript', 'Tailwind CSS'],
-    demo: 'https://taskflow-pro-niccolopicciolis-projects.vercel.app',
-    github: 'https://github.com/niccolopiccioli/taskwave',
-    category: 'SaaS',
-  },
 ];
 
 export function getProjects(lang: Language) {

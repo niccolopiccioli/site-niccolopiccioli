@@ -1,59 +1,64 @@
-import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import React, { useRef } from 'react';
+import { motion, useReducedMotion, useScroll, useSpring } from 'framer-motion';
 import { useTranslation } from '../context/LanguageContext';
-import { useFadeIn } from '../hooks/useFadeIn';
-import ScrollWords from './ScrollWords';
-import StickyScene from './StickyScene';
-import { fadeOnly, viewportOnce } from '../motion/shared';
+import { fadeOnly, fadeRise, popIn, staggerParent, viewportOnce } from '../motion/shared';
+import SplitText from '../motion/SplitText';
+import PixelArt from '../pixel/PixelArt';
+import { PALETTE, ROCKET_GRID } from '../pixel/sprites';
 import { ExperienceItem } from '../types';
 
 const Experience: React.FC = () => {
-  const ref = useFadeIn();
   const { t } = useTranslation();
   const reduce = useReducedMotion();
   const items = t('experience.items') as ExperienceItem[];
-  const [hero, ...rest] = items;
+  const stepsRef = useRef<HTMLDivElement>(null);
+  // la linea del percorso si riempie seguendo lo scroll
+  const { scrollYProgress } = useScroll({ target: stepsRef, offset: ['start 0.75', 'end 0.55'] });
+  const fill = useSpring(scrollYProgress, { stiffness: 140, damping: 30, restDelta: 0.001 });
 
-  const mini = (item: ExperienceItem) => (
-    <div key={`${item.date}-${item.title}`} className="timeline-item exp-mini">
-      <span className="timeline-date">{item.date}</span>
-      <h3>{item.title}</h3>
-      <p>{item.desc}</p>
-      {item.tag && <span className="timeline-tag">{item.tag}</span>}
-    </div>
-  );
+  const reveal = {
+    initial: reduce ? false : 'hidden',
+    whileInView: 'show',
+    viewport: viewportOnce,
+  } as const;
 
   return (
-    <motion.section
-      id="experience"
-      ref={ref}
-      className="fade-in"
-      variants={fadeOnly}
-      initial={reduce ? false : 'hidden'}
-      whileInView="show"
-      viewport={viewportOnce}
-    >
-      <span className="section-kicker">{t('experience.kicker') as string}</span>
-      <h2>{t('experience.title') as string}</h2>
-      <ScrollWords text={t('experience.lead') as string} className="section-lead" />
-      <StickyScene
-        label={t('experience.kicker') as string}
-        heightVh={240}
-        mode="accumulate"
-        collapseBelow={700}
-        phases={[
-          <div key="hero" className="timeline-item exp-hero">
-            <span className="timeline-date">{hero.date}</span>
-            <h3>{hero.title}</h3>
-            <p>{hero.desc}</p>
-            {hero.tag && <span className="timeline-tag">{hero.tag}</span>}
-          </div>,
-          <div key="trio" className="exp-trio">
-            {rest.map((item) => mini(item))}
-          </div>,
-        ]}
-      />
-    </motion.section>
+    <section id="experience" className="section">
+      <div className="container exp-grid">
+        {/* Colonna sticky: niente transform sugli antenati, solo opacità */}
+        <motion.div className="exp-aside" variants={fadeOnly} {...reveal}>
+          <div className="section-head">
+            <span className="px-badge">{t('experience.kicker') as string}</span>
+            <SplitText parts={t('experience.title') as string} />
+            <p className="section-lead">{t('experience.lead') as string}</p>
+          </div>
+          <div className="exp-art">
+            <div className={reduce ? undefined : 'exp-art-float'}>
+              <PixelArt grid={ROCKET_GRID} palette={PALETTE} />
+            </div>
+          </div>
+        </motion.div>
+
+        <div className="steps-wrap" ref={stepsRef}>
+        <span className="steps-rail" aria-hidden="true">
+          <motion.span className="steps-fill" style={{ scaleY: reduce ? 1 : fill }} />
+        </span>
+        <motion.ol className="steps" variants={staggerParent(0.1)} {...reveal}>
+          {items.map((item, i) => (
+            <motion.li key={`${item.date}-${item.title}`} className="step" variants={fadeRise}>
+              <div className="step-head">
+                <motion.span className="num-pill" variants={popIn}>{String(i + 1).padStart(2, '0')}</motion.span>
+                <span className="mono">{item.date}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.desc}</p>
+              {item.tag && <span className="tag">{item.tag}</span>}
+            </motion.li>
+          ))}
+        </motion.ol>
+        </div>
+      </div>
+    </section>
   );
 };
 

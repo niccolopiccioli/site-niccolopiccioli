@@ -43,3 +43,6 @@ Thumbs.db
 # Git
 *.orig
 .vercel
+
+# Internal notes
+.ref/

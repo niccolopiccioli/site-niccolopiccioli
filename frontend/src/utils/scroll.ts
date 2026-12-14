@@ -37,7 +37,7 @@ const SCROLL_MARGIN: Record<string, number> = {
 const DEFAULT_SCROLL_MARGIN = 8;
 
 export function scrollToSection(id: string) {
-  // La hero è pinnata: per l'inizio inizio si va a y=0 secco
+  // Home: si torna sempre a y=0
   if (id === 'hero') {
     if (lenis) {
       lenis.scrollTo(0, { duration: 1.2 });
@@ -56,10 +56,7 @@ export function scrollToSection(id: string) {
 
   // Via Lenis se attivo: butter-smooth e sincronizzato col resto
   if (lenis) {
-    // Il Chi Sono è sovrapposto alla coda dello zoom: si atterra più avanti
-    // per non restare sul fantasma del titolo ingrandito
-    const extra = id === 'about' ? Math.round(window.innerHeight * 0.25) : 0;
-    lenis.scrollTo(el, { offset: -navbarHeight - margin + extra, duration: 1.2 });
+    lenis.scrollTo(el, { offset: -navbarHeight - margin, duration: 1.2 });
     return;
   }
 

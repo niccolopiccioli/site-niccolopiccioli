@@ -1,5 +1,4 @@
 export type Language = 'it' | 'en';
-export type Theme = 'light' | 'dark';
 
 export interface Skill {
   title: string;
@@ -35,40 +34,39 @@ export interface ProjectItem {
   featured?: boolean;
 }
 
-export interface HobbyItem {
-  title: string;
-  desc: string;
-}
-
 export interface HeroStrings {
+  kicker: string;
   badge: string;
   title: string;
-  subtitle: string;
+  lead: string;
   ctaProjects: string;
   ctaContact: string;
-  scrollHint: string;
 }
 
 export interface AboutStrings {
   kicker: string;
+  titleMuted: string;
   title: string;
   lead: string;
   p1: string;
   p2: string;
   p3: string;
   stats: { num: string; label: string }[];
+  principles: { title: string; desc: string }[];
 }
 
 export interface TranslationSchema {
   nav: Record<string, string>;
   hero: HeroStrings;
+  stackLabel: string;
   ticker: string[];
   about: AboutStrings;
   skills: { title: string; kicker: string; lead: string; list: Skill[] };
   experience: { title: string; kicker: string; lead: string; items: ExperienceItem[] };
   projects: {
-    title: string;
     kicker: string;
+    titleMuted: string;
+    title: string;
     lead: string;
     searchPlaceholder: string;
     all: string;
@@ -80,7 +78,6 @@ export interface TranslationSchema {
     code: string;
     empty: string;
   };
-  hobbies: { title: string; kicker: string; lead: string; music: HobbyItem; travel: HobbyItem };
   contact: Record<string, string>;
   footer: Record<string, string>;
 }

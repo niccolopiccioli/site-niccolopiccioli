@@ -1,32 +1,27 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { FaGithub, FaSearch, FaExternalLinkAlt } from 'react-icons/fa';
+import { FiArrowUpRight, FiGithub, FiSearch } from 'react-icons/fi';
 import { useTranslation } from '../context/LanguageContext';
-import { useFadeIn } from '../hooks/useFadeIn';
-import ScrollWords from './ScrollWords';
-import { EASE, sectionVariants, staggerParent, viewportOnce } from '../motion/shared';
+import { EASE, fadeRise, popIn, staggerParent, trackSpot, viewportOnce } from '../motion/shared';
+import SplitText from '../motion/SplitText';
 import { PROJECT_CATEGORIES, getProjects } from '../data/projects';
-import { ProjectCategory } from '../types';
+import { ProjectCategory, ProjectItem } from '../types';
+import PixelArt from '../pixel/PixelArt';
+import { PALETTE, SPARKLE } from '../pixel/sprites';
 
-interface Card {
-  slug: string;
-  title: string;
-  desc: string;
-  tags: string[];
-  demo: string | null;
-  github: string | null;
-  category: ProjectCategory;
-  featured?: boolean;
-}
+const FEATURED_VARIANTS = ['v-ink', 'v-blue', 'v-sand', 'v-light'];
 
 const Projects: React.FC = () => {
-  const ref = useFadeIn();
   const { t, lang } = useTranslation();
   const reduce = useReducedMotion();
   const [filter, setFilter] = useState<'all' | ProjectCategory>('all');
   const [query, setQuery] = useState('');
 
   const all = useMemo(() => getProjects(lang), [lang]);
+  const categories = useMemo(
+    () => PROJECT_CATEGORIES.filter((c) => all.some((p) => p.category === c)),
+    [all]
+  );
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -41,49 +36,46 @@ const Projects: React.FC = () => {
     });
   }, [all, filter, query]);
 
+  const showSections = filter === 'all' && query.trim() === '';
   const featured = filtered.filter((p) => p.featured);
   const rest = filtered.filter((p) => !p.featured);
-  const showSections = filter === 'all' && query.trim() === '';
 
-  const renderCard = (project: Card) => (
+  const card = (p: ProjectItem, variant: string, isFeatured = false) => (
     <motion.article
-      key={project.slug}
+      key={p.slug}
       layout={!reduce}
-      className={`project-card${project.featured ? ' featured' : ''}`}
-      variants={{
-        hidden: { opacity: 0, scale: 0.95, y: 26 },
-        show: { opacity: 1, scale: 1, y: 0, transition: { duration: 0.6, ease: EASE } },
-      }}
-      exit={{ opacity: 0, scale: 0.95, transition: { duration: 0.3, ease: EASE } }}
-      whileHover={reduce ? undefined : {
-        y: -6,
-        boxShadow: '0 24px 60px -18px rgba(56, 189, 248, 0.4)',
-        transition: { duration: 0.35, ease: EASE },
-      }}
+      className={`project-card px-frame has-spot ${variant}${isFeatured ? ' featured' : ''}`}
+      onPointerMove={trackSpot}
+      variants={fadeRise}
+      initial={reduce ? false : 'hidden'}
+      whileInView="show"
+      viewport={viewportOnce}
+      exit={reduce ? undefined : { opacity: 0, transition: { duration: 0.2, ease: EASE } }}
+      whileHover={reduce ? undefined : { y: -4, transition: { duration: 0.3, ease: EASE } }}
     >
-      <div className="project-top">
-        <span className="live-dot">{t('projects.live') as string}</span>
-        <span className="project-cat">{project.category}</span>
+      <span className="spot" aria-hidden="true" />
+      <div className="project-meta">
+        <span className="mono">{p.category}</span>
+        <span className="live mono">
+          <span className="live-dot" aria-hidden="true" />
+          {t('projects.live') as string}
+        </span>
       </div>
-      <div className="project-card-header">
-        <h3>{project.title}</h3>
-      </div>
-      <p>{project.desc}</p>
-      <div className="project-tags">
-        {project.tags.map((tag) => (
-          <span key={tag} className="tag">{tag}</span>
-        ))}
-      </div>
+      <h3>{p.title}</h3>
+      <p>{p.desc}</p>
+      <ul className="tag-list">
+        {p.tags.map((tag) => <li key={tag} className="tag">{tag}</li>)}
+      </ul>
       <div className="project-links">
-        {project.demo && (
-          <a href={project.demo} target="_blank" rel="noopener noreferrer" className="project-link demo">
+        {p.demo && (
+          <a href={p.demo} target="_blank" rel="noopener noreferrer" className="btn-primary btn-sm">
             {t('projects.demo') as string}
-            <FaExternalLinkAlt size={12} />
+            <FiArrowUpRight size={15} aria-hidden="true" className="nudge-up" />
           </a>
         )}
-        {project.github && (
-          <a href={project.github} target="_blank" rel="noopener noreferrer" className="project-link code" aria-label={`${project.title} — GitHub`}>
-            <FaGithub size={15} />
+        {p.github && (
+          <a href={p.github} target="_blank" rel="noopener noreferrer" className="text-link" aria-label={`${p.title} — GitHub`}>
+            <FiGithub size={15} aria-hidden="true" />
             {t('projects.code') as string}
           </a>
         )}
@@ -91,86 +83,101 @@ const Projects: React.FC = () => {
     </motion.article>
   );
 
-  const grid = (cards: Card[], className: string) => (
-    <motion.div
-      className={className}
-      layout={!reduce}
-      variants={staggerParent(0.07)}
-      initial={reduce ? false : 'hidden'}
-      whileInView="show"
-      viewport={viewportOnce}
-    >
+  const grid = (cards: ProjectItem[], className: string, featuredGrid = false) => (
+    <motion.div className={className} layout={!reduce}>
       <AnimatePresence mode="popLayout">
-        {cards.map((p) => renderCard(p))}
+        {cards.map((p, i) =>
+          card(p, featuredGrid ? FEATURED_VARIANTS[i % FEATURED_VARIANTS.length] : 'v-light', featuredGrid)
+        )}
       </AnimatePresence>
     </motion.div>
   );
 
-  return (
-    <motion.section
-      id="projects"
-      ref={ref}
-      className="fade-in"
-      variants={sectionVariants('right')}
-      initial={reduce ? false : 'hidden'}
-      whileInView="show"
-      viewport={viewportOnce}
-    >
-      <span className="section-kicker">{t('projects.kicker') as string}</span>
-      <div className="projects-head-row">
-        <h2>{t('projects.title') as string}</h2>
-        <span className="live-counter">
-          <span className="live-dot">{t('projects.live') as string}</span>
-          &nbsp;· {all.length} {t('projects.count') as string}
-        </span>
-      </div>
-      <ScrollWords text={t('projects.lead') as string} className="section-lead" />
+  const label = (text: string) => (
+    <p className="group-label mono">
+      <PixelArt grid={SPARKLE} palette={PALETTE} />
+      {text}
+    </p>
+  );
 
-      <div className="projects-toolbar">
-        <label className="project-search">
-          <FaSearch size={14} aria-hidden="true" />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={t('projects.searchPlaceholder') as string}
-            aria-label={t('projects.searchPlaceholder') as string}
-          />
-        </label>
-        <div className="filter-pills" role="group" aria-label="Filter projects">
-          <button
-            className={`filter-pill${filter === 'all' ? ' active' : ''}`}
-            onClick={() => setFilter('all')}
-            aria-pressed={filter === 'all'}
-          >
-            {t('projects.all') as string}
-          </button>
-          {PROJECT_CATEGORIES.map((cat) => (
+  return (
+    <section id="projects" className="section">
+      <div className="container">
+        <motion.div
+          className="projects-head"
+          variants={staggerParent(0.08)}
+          initial={reduce ? false : 'hidden'}
+          whileInView="show"
+          viewport={viewportOnce}
+        >
+          <div>
+            <motion.span className="px-badge" variants={popIn}>{t('projects.kicker') as string}</motion.span>
+            <SplitText
+              parts={[
+                { text: t('projects.titleMuted') as string, className: 'muted-lead' },
+                { text: t('projects.title') as string },
+              ]}
+            />
+            <motion.p className="section-lead" variants={fadeRise}>{t('projects.lead') as string}</motion.p>
+          </div>
+          <motion.span className="live-count mono" variants={fadeRise}>
+            <span className="live-dot" aria-hidden="true" />
+            {all.length} {t('projects.count') as string} · {t('projects.live') as string}
+          </motion.span>
+        </motion.div>
+
+        <div className="toolbar">
+          <label className="px-input">
+            <span className="px-input-box">
+              <FiSearch size={16} aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('projects.searchPlaceholder') as string}
+                aria-label={t('projects.searchPlaceholder') as string}
+              />
+            </span>
+          </label>
+          <div className="filters" role="group" aria-label={t('projects.kicker') as string}>
             <button
-              key={cat}
-              className={`filter-pill${filter === cat ? ' active' : ''}`}
-              onClick={() => setFilter(cat)}
-              aria-pressed={filter === cat}
+              type="button"
+              className="chip"
+              aria-pressed={filter === 'all'}
+              onClick={() => setFilter('all')}
             >
-              {cat}
+              {t('projects.all') as string}
             </button>
-          ))}
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className="chip"
+                aria-pressed={filter === cat}
+                onClick={() => setFilter(cat)}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div aria-live="polite">
+          {filtered.length === 0 ? (
+            <div className="projects-empty px-frame v-light">{t('projects.empty') as string}</div>
+          ) : showSections ? (
+            <>
+              {label(t('projects.featuredLabel') as string)}
+              {grid(featured, 'featured-grid', true)}
+              {label(t('projects.allLabel') as string)}
+              {grid(rest, 'projects-grid')}
+            </>
+          ) : (
+            grid(filtered, 'projects-grid')
+          )}
         </div>
       </div>
-
-      {filtered.length === 0 ? (
-        <div className="projects-empty">{t('projects.empty') as string}</div>
-      ) : showSections ? (
-        <>
-          <div className="featured-label">✦ {t('projects.featuredLabel') as string}</div>
-          {grid(featured, 'featured-grid')}
-          <div className="featured-label">✦ {t('projects.allLabel') as string}</div>
-          {grid(rest, 'projects-grid')}
-        </>
-      ) : (
-        grid(filtered, 'projects-grid')
-      )}
-    </motion.section>
+    </section>
   );
 };
 

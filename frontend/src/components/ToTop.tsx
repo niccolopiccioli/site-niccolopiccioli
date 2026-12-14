@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { FaArrowUp } from 'react-icons/fa';
+import { FiArrowUp } from 'react-icons/fi';
+import { useTranslation } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scroll';
 
 const ToTop: React.FC = () => {
+  const { t } = useTranslation();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -15,12 +17,13 @@ const ToTop: React.FC = () => {
   return (
     <button
       type="button"
-      className={`to-top${show ? ' to-top-show' : ''}`}
-      aria-label="Torna in cima"
+      className={`to-top${show ? ' show' : ''}`}
+      aria-label={t('footer.toTop') as string}
       tabIndex={show ? 0 : -1}
+      aria-hidden={!show}
       onClick={() => scrollToSection('hero')}
     >
-      <FaArrowUp size={16} />
+      <FiArrowUp size={18} />
     </button>
   );
 };
