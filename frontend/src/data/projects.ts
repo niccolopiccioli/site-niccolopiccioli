@@ -79,6 +79,7 @@ export const PROJECTS: ProjectRecord[] = [
     demo: 'https://niccolopiccioli.vercel.app/demo/voltek.html',
     github: null,
     category: 'SaaS',
+    featured: true,
   },
   {
     slug: 'animepedia',
@@ -115,6 +116,7 @@ export const PROJECTS: ProjectRecord[] = [
     demo: 'https://veluna-mocha.vercel.app/demo',
     github: 'https://github.com/niccolopiccioli/studio-nails-pro',
     category: 'SaaS',
+    featured: true,
   },
   {
     slug: 'studio-nails',
