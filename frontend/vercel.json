@@ -1,4 +1,11 @@
 {
   "buildCommand": "npm run build",
-  "outputDirectory": "build"
+  "outputDirectory": "build",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://veluna-mocha.vercel.app",
+      "permanent": false
+    }
+  ]
 }
