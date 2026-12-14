@@ -44,6 +44,7 @@ const TechTicker: React.FC = () => {
 
   return (
     <motion.section
+      id="stack"
       className="stack-band"
       aria-labelledby="stack-label"
       variants={fadeOnly}

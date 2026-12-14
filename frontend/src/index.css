@@ -110,6 +110,36 @@ main { position: relative; }
 }
 @media (min-width: 900px) { .section-head { margin-bottom: 64px; } }
 
+/* ============ Fasce di sfondo ============ */
+/* Ogni sezione ha il suo colore, così lo stacco si vede:
+   crema (base) / sabbia / navy / azzurro, mai due uguali di fila (Chi sono a parte). */
+.band-sand { --band: var(--sand); }
+.band-blue { --band: var(--accent-soft); }
+.band-ink { --band: var(--ink); color: var(--on-ink); }
+.band-sand, .band-blue, .band-ink { position: relative; background: var(--band); }
+/* Bordo "pixel" sopra e sotto la fascia: una riga piena + una riga a quadretti alterni */
+.band-sand::before, .band-blue::before, .band-ink::before,
+.band-sand::after, .band-blue::after, .band-ink::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 16px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--band), var(--band)) 0 100% / 100% 8px no-repeat,
+    repeating-linear-gradient(90deg, var(--band) 0 8px, transparent 8px 16px) 0 0 / 100% 8px no-repeat;
+}
+.band-sand::before, .band-blue::before, .band-ink::before { top: -16px; }
+.band-sand::after, .band-blue::after, .band-ink::after { bottom: -16px; rotate: 180deg; }
+.band-ink h2, .band-ink h3 { color: #fff; }
+.band-ink .muted-lead { color: #8fa3d6; }
+.band-ink .section-lead { color: var(--on-ink-2); }
+.band-ink .px-badge { background: var(--cream); color: var(--ink); }
+.band-ink :focus-visible { outline-color: var(--accent-ink); }
+.band-blue .faq-list, .band-blue .faq-item { border-color: #a9bff3; }
+
+
 /* ============ Linguaggio pixel ============ */
 /* Angoli a scalini: un solo polygon, la dimensione del gradino è --s. */
 .px,
@@ -117,7 +147,7 @@ main { position: relative; }
 .px-badge, .num-pill, .chip, .tag,
 .btn-pixel, .btn-pixel::before,
 .px-input-box, .px-input-box::before,
-.np-mark, .card-icon, .to-top, .to-top::before, .preview {
+.np-mark, .card-icon, .to-top, .to-top::before, .preview, .plan-time, .process-num {
   clip-path: polygon(
     0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0,
     calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2),
@@ -446,7 +476,8 @@ button.chip:focus-visible, a.chip:focus-visible { outline: none; background: var
   .nav-logo-text { display: inline; }
   .nav-lang svg { display: block; }
 }
-@media (min-width: 960px) {
+/* 6 link + lingua + CTA stanno in riga solo da ~1120px: sotto resta il menu */
+@media (min-width: 1120px) {
   .nav-links { display: flex; }
   .nav-menu-btn { display: none; }
   .nav-cta { padding: 0 28px; }
@@ -687,6 +718,160 @@ button:hover:not(:disabled) > .nudge-right { translate: 4px 0; }
 .step h3 { margin-top: 16px; }
 .step p { margin-top: 10px; color: var(--text-3); max-width: 58ch; }
 .step .tag { margin-top: 16px; background: var(--sand); color: var(--text); text-transform: uppercase; letter-spacing: 0.06em; }
+
+/* ============ Servizi ============ */
+.plans-grid { display: grid; gap: 12px; }
+@media (min-width: 1040px) { .plans-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } }
+@media (min-width: 700px) and (max-width: 1039px) { .plans-grid { max-width: 620px; margin-inline: auto; } }
+
+.plan-card { display: flex; flex-direction: column; gap: 14px; }
+.plan-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; color: var(--muted); }
+.plan-top > .mono:first-child { white-space: nowrap; }
+.v-ink .plan-top { color: var(--on-ink-2); }
+.v-blue .plan-top { color: #2a4396; }
+.plan-time {
+  --s: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.plan-name { font-size: clamp(2.2rem, 3.6vw, 2.8rem); letter-spacing: -0.05em; line-height: 1; margin-top: 6px; }
+.plan-tagline { font-size: 1.05rem; line-height: 1.55; color: var(--text-2); }
+@media (min-width: 1040px) { .plan-tagline { min-height: 3.1em; } }
+.v-ink .plan-tagline { color: var(--on-ink); }
+.v-blue .plan-tagline { color: #1b2c57; }
+.plan-example { margin: 4px 0 0; }
+.plan-example .preview { margin-bottom: 8px; }
+.plan-example figcaption { font-size: 13.5px; color: var(--muted); }
+.v-ink .plan-example figcaption { color: var(--on-ink-2); }
+.v-blue .plan-example figcaption { color: #2a4396; }
+.plan-block p { color: var(--text-3); font-size: 15.5px; }
+.v-ink .plan-block p { color: #b8c1d8; }
+.v-blue .plan-block p { color: #22315a; }
+.plan-card p.plan-label, .custom-card p.plan-label { font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.v-ink p.plan-label { color: var(--accent-ink); }
+.plan-list { list-style: none; display: grid; gap: 8px; }
+.plan-list li { position: relative; padding-left: 22px; font-size: 15.5px; }
+.plan-list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.5em;
+  width: 8px;
+  height: 8px;
+  background: var(--accent);
+}
+.v-ink .plan-list li::before { background: var(--accent-ink); }
+.plan-cta { margin-top: auto; padding-top: 8px; }
+
+/* Personalizzazione: blocco scuro con la card "Parliamone" chiara */
+.custom-card { display: grid; gap: 28px; margin-top: 16px; }
+@media (min-width: 960px) {
+  .custom-card { grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; padding: 48px; }
+}
+.px-badge.on-ink { background: var(--cream); color: var(--ink); }
+.custom-copy h3 { font-size: clamp(1.8rem, 3.4vw, 2.6rem); letter-spacing: -0.045em; line-height: 1.05; margin: 18px 0 14px; }
+.custom-question { font-size: 1.1rem; color: var(--on-ink); max-width: 36ch; margin-bottom: 22px; }
+.custom-list { list-style: none; }
+.custom-list li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px dashed rgba(255, 255, 255, 0.18);
+  color: var(--on-ink);
+}
+.custom-list li:last-child { border-bottom: 1px dashed rgba(255, 255, 255, 0.18); }
+.custom-list svg { color: var(--accent-ink); flex: none; }
+.v-ink .custom-talk { color: var(--text); }
+.custom-talk { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.custom-talk-title { font-size: clamp(1.6rem, 2.6vw, 2rem); font-weight: 500; letter-spacing: -0.04em; color: var(--text); margin-bottom: 14px; }
+.v-ink .custom-talk p.plan-label { color: var(--accent); }
+.custom-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  margin-bottom: 20px;
+}
+@media (max-width: 480px) {
+  .custom-card.px-frame, .custom-talk.px-frame { padding: 20px; }
+  .custom-mail { font-size: 15px; }
+}
+.v-ink .custom-talk .btn-primary { background: var(--ink); color: #fff; }
+.v-ink .custom-talk .btn-primary svg { color: var(--accent-ink); }
+.v-ink .custom-talk .btn-primary:hover { background: var(--ink-2); }
+.v-ink .custom-talk .btn-primary:focus-visible { outline-color: var(--ink); }
+
+/* ============ Metodo ============ */
+.process-steps { position: relative; list-style: none; display: grid; gap: 28px; }
+@media (min-width: 900px) { .process-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; } }
+/* linea che unisce i numeri: verticale su mobile, orizzontale da 900px */
+.process-rail { position: absolute; left: 21px; top: 22px; bottom: 22px; width: 4px; background: var(--frame); }
+.band-ink .process-rail { background: #24345c; }
+.band-ink .process-fill { background: var(--accent-ink); }
+.process-fill { position: absolute; inset: 0; background: var(--accent); transform-origin: top; }
+@media (min-width: 900px) {
+  /* dal centro del primo numero al centro dell'ultimo (4 colonne, gap 32px) */
+  .process-rail { left: 22px; right: calc((100% - 96px) / 4 - 22px); top: 20px; bottom: auto; width: auto; height: 4px; }
+  .process-fill { transform-origin: left; }
+}
+.process-step { position: relative; padding-left: 64px; }
+@media (min-width: 900px) { .process-step { padding-left: 0; } }
+.process-num {
+  --s: 3px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 14px;
+}
+@media (min-width: 900px) { .process-num { position: relative; margin-bottom: 22px; } }
+.process-step h3 { font-size: 1.3rem; }
+.process-step p { margin-top: 8px; color: var(--text-3); }
+.band-ink .process-step p { color: var(--on-ink-2); }
+.band-ink .process-num { background: var(--cream); color: var(--ink); }
+
+/* ============ FAQ ============ */
+.faq-grid { display: grid; gap: 40px; }
+@media (min-width: 960px) { .faq-grid { grid-template-columns: 0.8fr 1.2fr; gap: 72px; align-items: start; } }
+.faq-head h2 { margin-top: 20px; }
+.faq-more { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; }
+.faq-more p { color: var(--muted); }
+.faq-list { border-top: 1px dashed var(--line); }
+.faq-item { border-bottom: 1px dashed var(--line); }
+.faq-item summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 22px 0;
+  cursor: pointer;
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { color: var(--accent); }
+.faq-item summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.faq-icon { flex: none; color: var(--accent); transition: rotate 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+.faq-item[open] .faq-icon { rotate: 45deg; }
+.faq-item p { padding: 0 40px 24px 0; color: var(--text-3); max-width: 62ch; }
 
 /* ============ Progetti ============ */
 .projects-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }

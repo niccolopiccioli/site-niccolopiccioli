@@ -8,7 +8,7 @@ import SplitText from '../motion/SplitText';
 import { Skill } from '../types';
 
 const ICONS: IconType[] = [FiCode, FiServer, FiDatabase, FiCreditCard, FiCloud, FiCpu];
-const VARIANTS = ['v-light', 'v-sand', 'v-blue', 'v-ink', 'v-sand', 'v-light'];
+const VARIANTS = ['v-light', 'v-blue', 'v-ink', 'v-light', 'v-blue', 'v-ink'];
 
 /** I blocchi del livello si accendono uno dopo l'altro. */
 const meterBlock: Variants = {
@@ -28,7 +28,7 @@ const Skills: React.FC = () => {
   } as const;
 
   return (
-    <section id="skills" className="section">
+    <section id="skills" className="section band-sand">
       <div className="container">
         <motion.div className="section-head" variants={staggerParent(0.08)} {...reveal}>
           <motion.span className="px-badge" variants={popIn}>{t('skills.kicker') as string}</motion.span>

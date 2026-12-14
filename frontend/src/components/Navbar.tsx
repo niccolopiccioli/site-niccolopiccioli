@@ -2,11 +2,11 @@ import React, { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { FiGlobe } from 'react-icons/fi';
 import { useTranslation } from '../context/LanguageContext';
-import { useActiveSection, SECTIONS } from '../hooks/useActiveSection';
+import { useActiveSection, NAV_SECTIONS } from '../hooks/useActiveSection';
 import { scrollToSection } from '../utils/scroll';
 import { EASE } from '../motion/shared';
 
-const LINKS = SECTIONS.filter((s) => s.id !== 'hero');
+const LINKS = NAV_SECTIONS;
 
 const Navbar: React.FC = () => {
   const active = useActiveSection();
@@ -18,7 +18,7 @@ const Navbar: React.FC = () => {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
-    const mq = window.matchMedia('(min-width: 960px)');
+    const mq = window.matchMedia('(min-width: 1120px)');
     const onMq = () => { if (mq.matches) setOpen(false); };
     window.addEventListener('keydown', onKey);
     mq.addEventListener('change', onMq);

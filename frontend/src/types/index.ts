@@ -57,12 +57,63 @@ export interface AboutStrings {
   principles: { title: string; desc: string }[];
 }
 
+export interface ServicePlan {
+  size: string;
+  name: string;
+  tagline: string;
+  time: string;
+  ideal: string;
+  includesLabel: string;
+  includes: string[];
+  example: string;
+}
+
+export interface ServicesStrings {
+  kicker: string;
+  titleMuted: string;
+  title: string;
+  lead: string;
+  idealLabel: string;
+  cta: string;
+  plans: ServicePlan[];
+  custom: {
+    kicker: string;
+    title: string;
+    question: string;
+    examplesLabel: string;
+    examples: string[];
+    talk: string;
+    emailLabel: string;
+    cta: string;
+  };
+}
+
+export interface ProcessStrings {
+  kicker: string;
+  titleMuted: string;
+  title: string;
+  lead: string;
+  steps: { title: string; desc: string }[];
+}
+
+export interface FaqStrings {
+  kicker: string;
+  title: string;
+  lead: string;
+  items: { q: string; a: string }[];
+  more: string;
+  moreCta: string;
+}
+
 export interface TranslationSchema {
   nav: Record<string, string>;
   hero: HeroStrings;
   stackLabel: string;
   ticker: string[];
   about: AboutStrings;
+  services: ServicesStrings;
+  process: ProcessStrings;
+  faq: FaqStrings;
   skills: { title: string; kicker: string; lead: string; list: Skill[] };
   experience: { title: string; kicker: string; lead: string; items: ExperienceItem[] };
   projects: {

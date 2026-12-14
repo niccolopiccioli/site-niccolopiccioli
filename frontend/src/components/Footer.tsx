@@ -1,7 +1,7 @@
 import React from 'react';
 import { FiGithub, FiLinkedin, FiMail } from 'react-icons/fi';
 import { useTranslation } from '../context/LanguageContext';
-import { SECTIONS } from '../hooks/useActiveSection';
+import { NAV_SECTIONS } from '../hooks/useActiveSection';
 import { scrollToSection } from '../utils/scroll';
 import PixelArt from '../pixel/PixelArt';
 import { LANDSCAPE_GRID, LANDSCAPE_PALETTE } from '../pixel/sprites';
@@ -27,7 +27,7 @@ const Footer: React.FC = () => {
             <nav className="footer-col" aria-labelledby="footer-sections">
               <h2 id="footer-sections">{t('footer.sections') as string}</h2>
               <ul>
-                {SECTIONS.filter((s) => s.id !== 'hero').map(({ id, key }) => (
+                {NAV_SECTIONS.map(({ id, key }) => (
                   <li key={id}>
                     <a
                       href={`#${id}`}

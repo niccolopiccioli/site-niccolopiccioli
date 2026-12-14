@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { FiArrowDown } from 'react-icons/fi';
+import { FiArrowDown, FiArrowRight } from 'react-icons/fi';
 import { useTranslation } from '../context/LanguageContext';
 import { scrollToSection } from '../utils/scroll';
 import { fadeOnly, fadeRise, popIn, staggerParent } from '../motion/shared';
@@ -37,14 +37,15 @@ const Hero: React.FC = () => {
           </motion.p>
           <motion.div className="hero-cta" variants={fadeRise}>
             <Magnetic>
-              <a href="#projects" className="btn-primary" onClick={go('projects')}>
-                <FiArrowDown size={16} aria-hidden="true" className="nudge-down" />
-                {t('hero.ctaProjects') as string}
+              <a href="#contact" className="btn-primary" onClick={go('contact')}>
+                {t('hero.ctaContact') as string}
+                <FiArrowRight size={16} aria-hidden="true" className="nudge-right" />
               </a>
             </Magnetic>
             <Magnetic>
-              <a href="#contact" className="btn-pixel" onClick={go('contact')}>
-                {t('hero.ctaContact') as string}
+              <a href="#projects" className="btn-pixel" onClick={go('projects')}>
+                <FiArrowDown size={16} aria-hidden="true" className="nudge-down" />
+                {t('hero.ctaProjects') as string}
               </a>
             </Magnetic>
           </motion.div>
