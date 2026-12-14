@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#059669">
+<title>Riciclapp · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8fafc;--card:#fff;--ink:#0f172a;--s7:#334155;--s6:#475569;--s5:#64748b;--s4:#94a3b8;--s3:#cbd5e1;--s2:#e2e8f0;--s1:#f1f5f9;
+  --p:#059669;--p2:#10b981;--p-dark:#047857;--p-bg:#ecfdf5;--p-line:#a7f3d0;
+  --amber:#f59e0b;--amber-bg:#fffbeb;--amber-ink:#92400e;--blue:#3b82f6;--blue-bg:#eff6ff;--blue-ink:#1e40af;--purple:#8b5cf6;--purple-bg:#f5f3ff;--red:#ef4444;--red-bg:#fef2f2;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;--side:256px;
+}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.5;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
+svg{display:block;flex:none}
+/* demo bar */
+.demobar{position:sticky;top:0;z-index:70;background:#0b1220;color:#94a3b8;display:flex;align-items:center;gap:10px;padding:6px 12px;padding-top:calc(6px + env(safe-area-inset-top));min-height:46px;font-size:12px}
+.demobar b{color:#34d399;letter-spacing:.12em;font-weight:800}
+.demobar .note{display:none}.grow{flex:1;min-width:0}
+.seg{display:flex;background:#1e293b;border-radius:99px;padding:3px}
+.seg button{min-height:36px;padding:0 14px;border-radius:99px;font-size:12px;font-weight:600;color:#94a3b8}
+.seg button[aria-pressed=true]{background:#fff;color:#0f172a}
+.rst{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#94a3b8}
+.rst:hover{background:#1e293b;color:#fff}
+/* shell */
+.side{display:none}
+.top{position:sticky;top:46px;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--s2);display:flex;align-items:center;gap:8px;height:60px;padding:0 14px}
+.top h1{font-size:17px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logo{width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;flex:none}
+.top .logo{display:grid}
+.tbtn{height:40px;min-width:40px;padding:0 10px;border-radius:12px;color:var(--s5);display:inline-flex;align-items:center;gap:6px;font-size:13px;position:relative}
+.tbtn:hover{background:var(--s1)}
+.tbtn .lbl{display:none}
+.badge-n{position:absolute;top:3px;right:3px;min-width:17px;height:17px;border-radius:99px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.page{padding:16px 14px calc(88px + env(safe-area-inset-bottom));max-width:1180px}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:#fff;border-top:1px solid var(--s2);display:grid;padding-bottom:env(safe-area-inset-bottom)}
+.bnav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px;font-weight:600;color:var(--s5);position:relative}
+.bnav button svg{width:22px;height:22px}
+.bnav button[aria-current=page]{color:var(--p)}
+.bnav button[aria-current=page]::before{content:"";position:absolute;top:0;width:26px;height:3px;border-radius:0 0 4px 4px;background:var(--p)}
+/* cards */
+.card{background:var(--card);border:1px solid var(--s2);border-radius:24px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+.ch{display:flex;align-items:center;gap:10px;padding:16px 18px 6px}
+.ch h2{font-size:15px;font-weight:700;flex:1}
+.ico{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--p-bg);color:var(--p)}
+.ico.amber{background:var(--amber-bg);color:var(--amber)}.ico.blue{background:var(--blue-bg);color:var(--blue)}.ico.purple{background:var(--purple-bg);color:var(--purple)}.ico.gray{background:var(--s1);color:var(--s5)}
+.cb{padding:6px 18px 18px}
+.more{font-size:13px;color:var(--p);font-weight:600;display:inline-flex;align-items:center;gap:4px;min-height:36px}
+.empty{text-align:center;padding:26px 10px;color:var(--s5);font-size:14px}
+.empty .ico{width:52px;height:52px;margin:0 auto 10px;background:var(--s1);color:var(--s5)}
+.empty b{display:block;color:var(--ink);font-size:14px;font-weight:500}
+.hero{border-radius:24px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,#059669,#047857);position:relative;overflow:hidden}
+.hero h2{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hero p{opacity:.9;font-size:14px;margin-top:2px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hchip{background:rgba(255,255,255,.18);border-radius:99px;padding:7px 14px;font-size:13px;display:inline-flex;align-items:center;gap:8px}
+.hchip b{font-size:16px}
+.hero .big{position:absolute;right:16px;top:16px;width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.18);display:grid;place-items:center}
+.grid{display:grid;gap:12px}
+.stats{grid-template-columns:1fr 1fr;margin-top:12px}
+.stat{padding:14px;display:flex;align-items:center;gap:12px}
+.stat .ico{width:42px;height:42px}
+.stat b{font-size:22px;font-weight:700;line-height:1.1;display:block}.stat span{font-size:12px;color:var(--s5)}
+.two{display:grid;gap:12px;margin-top:12px}
+.li{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--s1);font-size:14px}.li:last-child{border:0}
+.li .grow b{font-weight:600}.li small{display:block;color:var(--s5);font-size:12px}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--s1);color:var(--s6);white-space:nowrap}
+.t-PLASTICA{background:#fef9c3;color:#854d0e}.t-VETRO{background:#dcfce7;color:#166534}.t-CARTA{background:#dbeafe;color:#1e40af}.t-ORGANICO{background:#fde7d0;color:#7c2d12}.t-INDIFFERENZIATO{background:#e5e7eb;color:#374151}
+.t-ALLUMINIO{background:#e0f2fe;color:#075985}.t-OLIO{background:#fef3c7;color:#92400e}.t-RAEE{background:#ede9fe;color:#5b21b6}.t-INGOMBRANTI{background:#ffedd5;color:#9a3412}.t-TESSILE{background:#fce7f3;color:#9d174d}
+.s-APERTA{background:#fef3c7;color:#92400e}.s-IN_LAVORAZIONE{background:#dbeafe;color:#1e40af}.s-CHIUSA{background:#dcfce7;color:#166534}
+.btn{min-height:46px;padding:0 20px;border-radius:99px;background:var(--p);color:#fff;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s}
+.btn:active{transform:scale(.97)}.btn:hover{background:var(--p-dark)}
+.btn.out{background:#fff;color:var(--ink);border:1px solid var(--s2)}.btn.out:hover{background:var(--s1)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:13px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.full{width:100%}
+.search{display:flex;align-items:center;gap:10px;border:1px solid var(--s2);border-radius:16px;padding:0 14px;background:#fff;min-height:52px}
+.search input{flex:1;min-width:0;border:0;outline:0;background:none;font-size:15px;height:50px}
+.search:focus-within{border-color:var(--p2);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.drop{border:2px dashed var(--s3);border-radius:22px;padding:24px 14px;text-align:center;background:#fff}
+.drop .ico{width:48px;height:48px;margin:0 auto 10px;background:var(--s1);color:var(--s5)}
+.drop p{font-size:14px;font-weight:500}.drop small{display:block;color:var(--s4);font-size:12px;margin:2px 0 12px}
+.obj{border-radius:20px;padding:16px;border:1px solid var(--p-line);background:var(--p-bg);display:flex;gap:12px}
+.obj .em{font-size:34px;line-height:1}
+.obj h3{font-size:17px;font-weight:700}
+.info{border-radius:14px;padding:12px 14px;font-size:14px;margin-top:10px}
+.info b{display:flex;gap:6px;align-items:center;font-size:13px;margin-bottom:4px}
+.info.b{background:var(--blue-bg);color:var(--blue-ink)}.info.a{background:var(--amber-bg);color:var(--amber-ink)}
+.days{display:grid;gap:8px}
+.day{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;border:1px solid var(--s2);background:#fff}
+.day.next{border-color:var(--p);background:var(--p-bg)}
+.day .d{width:42px;font-weight:700;font-size:14px}.day .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.day .nx{margin-left:auto;font-size:12px;font-weight:700;color:var(--p-dark)}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bd{border:1px solid var(--s2);border-radius:18px;padding:14px;text-align:center;background:#fff}
+.bd .em{font-size:30px}.bd b{display:block;font-size:13px}.bd small{color:var(--s5);font-size:11.5px;display:block}
+.bd.lock{background:var(--s1)}.bd.lock .em{filter:grayscale(1);opacity:.45}
+.bd .pg{height:5px;background:var(--s2);border-radius:9px;margin-top:8px;overflow:hidden}.bd .pg i{display:block;height:100%;background:var(--p2)}
+.bar{height:8px;background:var(--s2);border-radius:99px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p2),var(--p));border-radius:99px;transition:width .4s}
+.lb .li .n{width:26px;font-weight:700;color:var(--s5)}
+.lb .li.me{background:var(--p-bg);margin:0 -10px;padding:10px;border-radius:12px;border:0}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--p-bg);color:var(--p);font-weight:700;font-size:13px;flex:none}
+.nt{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--s1);align-items:flex-start}.nt:last-child{border:0}
+.nt.un::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--p2);margin-top:8px;flex:none}
+.nt p{font-size:14px;flex:1}.nt small{color:var(--s5);font-size:12px}
+.flt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:12px}.flt::-webkit-scrollbar{display:none}
+.chip{min-height:40px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:600;background:#fff;border:1px solid var(--s2);color:var(--s6);white-space:nowrap;flex:none}
+.chip[aria-pressed=true]{background:var(--p);color:#fff;border-color:var(--p)}
+.row2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+select.sel{min-height:42px;border:1px solid var(--s2);border-radius:12px;padding:0 10px;background:#fff;font-size:13px;max-width:100%}
+/* admin */
+.ahero{border-radius:24px;overflow:hidden;border:1px solid var(--s2);background:#fff}
+.ahero .hd{background:linear-gradient(90deg,#059669,#10b981);color:#fff;padding:18px 20px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ahero .hd h2{font-size:20px;font-weight:700;flex:1}.ahero .hd p{width:100%;order:3;font-size:13px;opacity:.92}
+.ahero .hd .pc{background:rgba(255,255,255,.22);border-radius:99px;padding:3px 12px;font-size:12px;font-weight:700}
+.ahero .st{display:grid;grid-template-columns:repeat(3,1fr)}
+.ahero .st div{padding:12px 14px;font-size:12px;color:var(--s5);border-right:1px solid var(--s2)}.ahero .st div:last-child{border:0}
+.ahero .st b{display:block;color:var(--ink);font-size:18px}
+.ahero .st i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.lcard{padding:16px;text-align:left;display:block;width:100%}
+.lcard .ico{width:40px;height:40px;background:var(--s1);color:var(--ink);margin-bottom:10px}
+.lcard b{font-size:15px;display:block}.lcard span{font-size:13px;color:var(--s5);display:block}
+.lcard small{display:flex;gap:10px;margin-top:8px;font-size:12px;color:var(--s6)}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini div{border:1px solid var(--s2);border-radius:16px;padding:10px 12px}.mini small{font-size:12px;color:var(--s5);display:block}.mini b{font-size:20px}
+.rep{padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rep h3{font-size:14.5px;font-weight:700;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rep p{font-size:13.5px;color:var(--s6)}.rep .meta{font-size:12px;color:var(--s5)}
+.hb{display:grid;grid-template-columns:130px 1fr 34px;align-items:center;gap:10px;font-size:13px;margin:8px 0}
+.hb .bar{margin:0}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}.tbl th{font-size:12px;text-align:left;color:var(--s5);font-weight:600;padding:10px 12px;border-bottom:1px solid var(--s2)}.tbl td{padding:12px;border-bottom:1px solid var(--s1)}
+.dsk{display:none}
+/* forms and sheet */
+.scrim{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:80;display:none;backdrop-filter:blur(2px)}.scrim.on{display:block}
+.sheet{position:fixed;z-index:90;background:#fff;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);padding:0 18px calc(22px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sh-h{display:flex;align-items:center;gap:10px;padding:18px 0 12px;position:sticky;top:0;background:#fff;z-index:2}
+.sh-h h2{font-size:18px;font-weight:700;flex:1}
+.x{width:38px;height:38px;border-radius:50%;background:var(--s1);font-size:15px}
+.fld{margin-bottom:14px}.fld label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;border:1px solid var(--s2);border-radius:14px;padding:0 14px;background:#fff;font-size:15px}
+.fld textarea{padding:12px 14px;min-height:96px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--p2);box-shadow:0 0 0 3px rgba(16,185,129,.15)}
+.err{background:var(--red-bg);color:#b91c1c;border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.vf{height:210px;border-radius:20px;background:#0b1220;position:relative;overflow:hidden;display:grid;place-items:center;font-size:76px;margin-bottom:12px}
+.vf i{position:absolute;left:0;right:0;height:3px;background:#34d399;top:0;opacity:0}
+.vf.on i{opacity:1;animation:sw 1.3s linear}
+@keyframes sw{from{top:0}to{top:100%}}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pick button{border:2px solid var(--s2);border-radius:16px;padding:12px 4px;font-size:12px;font-weight:600;min-height:84px}.pick button span{display:block;font-size:30px}
+.pick button[aria-pressed=true]{border-color:var(--p);background:var(--p-bg)}
+.toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:#0f172a;color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:120;max-width:92vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (min-width:640px){.demobar .note{display:inline}.stats{grid-template-columns:repeat(4,1fr)}.badges{grid-template-columns:repeat(3,1fr)}.sheet{max-width:520px;left:50%;right:auto;transform:translate(-50%,105%);width:100%}.sheet.on{transform:translate(-50%,0)}}
+@media (min-width:900px){
+  body{padding-left:var(--side)}
+  .side{display:flex;flex-direction:column;position:fixed;top:46px;left:0;bottom:0;width:var(--side);background:#fff;border-right:1px solid var(--s2);z-index:30}
+  .side .brand{display:flex;align-items:center;gap:12px;padding:12px 16px;height:64px;border-bottom:1px solid var(--s2)}
+  .side .brand b{display:block;color:var(--p);font-size:17px;font-weight:700;line-height:1.1}.side .brand small{font-size:9.5px;letter-spacing:.08em;color:var(--s4)}
+  .side nav{padding:12px;display:grid;gap:2px;overflow:auto;flex:1;align-content:start}
+  .nv{display:flex;align-items:center;gap:12px;min-height:42px;padding:0 14px;border-radius:99px;color:var(--s6);font-size:14px;font-weight:500;text-align:left;width:100%;position:relative}
+  .nv:hover{background:var(--s1)}.nv svg{width:19px;height:19px}
+  .nv[aria-current=page]{background:var(--p-bg);color:var(--p-dark);font-weight:600}.nv[aria-current=page]::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--p);margin-left:auto}
+  .nv .n{margin-left:auto;min-width:19px;height:19px;border-radius:99px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+  .side .foot{border-top:1px solid var(--s2);padding:12px}
+  .side .usr{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--s1);width:100%;text-align:left;margin-bottom:6px}
+  .side .usr b{font-size:13.5px;display:block;line-height:1.2}.side .usr small{font-size:11.5px;color:var(--s5)}
+  .top{top:46px;height:64px;padding:0 28px}.top .logo,.top .mob{display:none}.top h1{font-size:18px}.tbtn .lbl{display:inline}
+  .bnav{display:none}
+  .page{padding:24px 28px 48px}
+  .hero{padding:28px}.hero h2{font-size:30px}
+  .two{grid-template-columns:1fr 1fr}.two.t3{grid-template-columns:repeat(3,1fr)}.two.t21{grid-template-columns:2fr 1fr}
+  .dsk{display:block}.mobl{display:none}
+  .sheet{top:calc(50% + 23px);bottom:auto;transform:translate(-50%,-46%);opacity:0;pointer-events:none;border-radius:26px}
+  .sheet.on{transform:translate(-50%,-50%);opacity:1;pointer-events:auto}
+  .toast{bottom:28px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<div class="demobar"><b>DEMO</b><span class="note">dati di esempio, niente viene salvato</span><span class="grow"></span>
+  <div class="seg" role="group" aria-label="Vista"><button data-act="role" data-v="user">Cittadino</button><button data-act="role" data-v="admin">Admin</button></div>
+  <button class="rst" data-act="reset" aria-label="Ripristina i dati di esempio" title="Ripristina"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button></div>
+<aside class="side" id="side"></aside>
+<header class="top" id="top"></header>
+<main class="page" id="page"></main>
+<nav class="bnav" id="bnav" aria-label="Navigazione principale"></nav>
+<div class="scrim" id="scrim" data-act="close"></div>
+<section class="sheet" id="sheet" role="dialog" aria-modal="true"></section>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const I=(p,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const IC={
+ dash:'<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+ search:'<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ warn:'<path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/>',
+ trophy:'<path d="M6 9H4a2 2 0 0 1-2-2V5h4M18 9h2a2 2 0 0 0 2-2V5h-4M6 3h12v7a6 6 0 0 1-12 0zM12 16v3M8 21h8"/>',
+ bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10 21a2 2 0 0 0 4 0"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 20a6.5 6.5 0 0 0-2.5-5"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ spark:'<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z"/>',
+ rec:'<path d="M7 19H4.8a1.8 1.8 0 0 1-1.6-2.6l1.8-3M11 19h6.2a1.8 1.8 0 0 0 1.6-2.6L17.3 14M14 16l-3 3 3 3M8.3 9.7L6.5 6.9A1.8 1.8 0 0 1 8 4.2h2.4M9.4 7.6L8 4.2l-3.3 1M14.6 4.2l3.4.7 1.8 3.2M17.6 7.8L19.8 9"/>',
+ award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/>',
+ cog:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+ ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+ flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',pin:'<path d="M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+ up:'<path d="M12 16V4M7 9l5-5 5 5M4 20h16"/>',dl:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M12 12v5M9.5 14.5L12 17l2.5-2.5"/>',
+ more:'<circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/>',
+ arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',bulb:'<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2z"/>',info:'<circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/>',
+ exit:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>'
+};
+let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2800)}
+
+/* ---------- dati ---------- */
+const CAT={PLASTICA:"Plastica",VETRO:"Vetro",CARTA:"Carta",ORGANICO:"Organico",INDIFFERENZIATO:"Indifferenziato",ALLUMINIO:"Alluminio",OLIO:"Olio",RAEE:"RAEE",INGOMBRANTI:"Ingombranti",TESSILE:"Tessile"};
+const CAT_COL={PLASTICA:"#eab308",VETRO:"#22c55e",CARTA:"#3b82f6",ORGANICO:"#b45309",INDIFFERENZIATO:"#6b7280",ALLUMINIO:"#0ea5e9",OLIO:"#f59e0b",RAEE:"#8b5cf6",INGOMBRANTI:"#f97316",TESSILE:"#ec4899"};
+const SEGCAT={RIFIUTI_ABBANDONATI:"Rifiuti abbandonati",CASSONETTO_PIENO:"Cassonetto pieno",CASSONETTO_ROTTO:"Cassonetto rotto",DISCARICA_ABUSIVA:"Discarica abusiva",ODORE_INSALUBRE:"Odore insalubre",STRADA_SPORCA:"Strada sporca",ALTRO:"Altro"};
+const STATO={APERTA:"Aperta",IN_LAVORAZIONE:"In lavorazione",CHIUSA:"Chiusa"};
+const ZONE={centro:"Centro",periferia:"Periferia",nord:"Nord",sud:"Sud",ovest:"Ovest"};
+const DAYS=["Lun","Mar","Mer","Gio","Ven","Sab","Dom"];
+const DAY=864e5,NOW=Date.now();
+const ago=(d,h=10)=>{const x=new Date(NOW-d*DAY);x.setHours(h,0,0,0);return x.getTime()};
+function rel(t){const d=Math.round((NOW-t)/DAY);return d<=0?"Oggi":d===1?"Ieri":d+" giorni fa"}
+
+function seed(){
+ const objects=[
+  {id:1,nome:"Bottiglia di plastica",em:"🧴",cat:"PLASTICA",ist:"Sciacqua la bottiglia, togli il tappo. Schiacciala e gettala nel contenitore della PLASTICA.",cur:"Una bottiglia di plastica impiega fino a 450 anni per decomporsi.",kw:"bottiglia plastica acqua bevanda"},
+  {id:2,nome:"Barattolo di vetro",em:"🫙",cat:"VETRO",ist:"Sciacqua il barattolo e togli il coperchio. Gettalo nel contenitore del VETRO.",cur:"Il vetro è riciclabile al 100%, all'infinito, senza perdere qualità.",kw:"barattolo vetro marmellata conserva bottiglia"},
+  {id:3,nome:"Scatola di cartone",em:"📦",cat:"CARTA",ist:"Togli nastro adesivo e parti in plastica. Appiattiscila e gettala nella CARTA.",cur:"Riciclare 1 tonnellata di carta salva 17 alberi e 26.000 litri d'acqua.",kw:"scatola cartone imballaggio scatolone"},
+  {id:4,nome:"Fondi di caffè",em:"☕",cat:"ORGANICO",ist:"Getta i fondi nell'ORGANICO. Vanno benissimo anche per il compostaggio.",cur:"I fondi di caffè sono ricchi di azoto, un ottimo concime naturale.",kw:"caffè fondi caffe organico"},
+  {id:5,nome:"Mozziconi di sigaretta",em:"🚬",cat:"INDIFFERENZIATO",ist:"Vanno nell'INDIFFERENZIATO. Non gettarli mai per terra.",cur:"Un solo mozzicone può contaminare fino a 1000 litri d'acqua.",kw:"mozziconi sigaretta fumo"},
+  {id:6,nome:"Lattina di alluminio",em:"🥫",cat:"ALLUMINIO",ist:"Sciacqua e schiaccia la lattina. Gettala nel contenitore dell'ALLUMINIO.",cur:"Riciclare una lattina fa risparmiare l'energia per tenere accesa una TV per 3 ore.",kw:"lattina alluminio coca birra bevanda"},
+  {id:7,nome:"Olio da cucina esausto",em:"🫒",cat:"OLIO",ist:"Raccogli l'olio in una bottiglia e portalo all'isola ecologica. Mai nel lavandino.",cur:"1 litro d'olio può inquinare fino a 1.000.000 di litri d'acqua.",kw:"olio cucina esausto frittura"},
+  {id:8,nome:"Pile scariche",em:"🔋",cat:"RAEE",ist:"Portale all'isola ecologica o nei contenitori dei supermercati. Mai nell'indifferenziato.",cur:"Una pila al mercurio può contaminare 600.000 litri d'acqua.",kw:"batterie pile esauste raee elettronica"},
+  {id:9,nome:"Mobili vecchi",em:"🛋️",cat:"INGOMBRANTI",ist:"Contatta il servizio di ritiro ingombranti del tuo Comune.",cur:"Ogni anno 400.000 tonnellate di ingombranti vengono abbandonate illegalmente.",kw:"mobili ingombranti armadio divano letto"},
+  {id:10,nome:"Vestiti usati",em:"👕",cat:"TESSILE",ist:"Mettili nei contenitori del TESSILE, puliti e in buone condizioni.",cur:"Solo l'1% dei materiali tessili viene riciclato in nuovi capi.",kw:"vestiti abiti tessile usato doni"},
+  {id:11,nome:"Scatola della pizza",em:"🍕",cat:"CARTA",ist:"Se è pulita va nella CARTA. Se è unta, strappa la parte sporca e buttala nell'ORGANICO.",cur:"Il cartone unto rovina il riciclo di un'intera partita di carta.",kw:"pizza scatola cartone unto"},
+  {id:12,nome:"Lampadina LED",em:"💡",cat:"RAEE",ist:"Portala all'isola ecologica o dal rivenditore: è un rifiuto elettronico (RAEE).",cur:"Una lampadina LED dura fino a 25 volte più di una a incandescenza.",kw:"lampadina led luce raee"},
+  {id:13,nome:"Giornale",em:"📰",cat:"CARTA",ist:"Piegalo e gettalo nella CARTA, senza sacchetti di plastica.",cur:"La carta si può riciclare fino a 7 volte.",kw:"giornale carta quotidiano rivista"},
+  {id:14,nome:"Vasetto di yogurt",em:"🥛",cat:"PLASTICA",ist:"Sciacqua rapidamente e separa il coperchio in alluminio, poi nella PLASTICA.",cur:"Separare i materiali rende il riciclo molto più efficiente.",kw:"yogurt vasetto plastica"}
+ ];
+ const zones={centro:["ORGANICO","PLASTICA","CARTA","ORGANICO","VETRO","INDIFFERENZIATO",null],periferia:["PLASTICA","ORGANICO","CARTA","INDIFFERENZIATO","ORGANICO","VETRO",null],nord:["CARTA","ORGANICO","PLASTICA","ORGANICO","INDIFFERENZIATO","VETRO",null],sud:["ORGANICO","CARTA","PLASTICA","VETRO","ORGANICO","INDIFFERENZIATO",null],ovest:["VETRO","ORGANICO","CARTA","PLASTICA","ORGANICO","INDIFFERENZIATO",null]};
+ const users=[["Mario Rossi","centro",250,"USER"],["Laura Bianchi","centro",580],["Giuseppe Verdi","periferia",420],["Anna Neri","centro",710],["Marco Gialli","nord",190],["Sofia Marini","centro",340],["Luca Moretti","periferia",95],["Elena Conti","sud",620],["Paolo Romano","centro",275],["Chiara Esposito","ovest",155]].map((u,i)=>({id:i+1,nome:u[0],zona:u[1],punti:u[2]}));
+ const R=(id,u,tipo,desc,ind,stato,d)=>({id,u,tipo,desc,ind,stato,t:ago(d)});
+ const reports=[
+  R(1,1,"RIFIUTI_ABBANDONATI","Sacchi di rifiuti abbandonati vicino al parco pubblico","Via Roma, Centro","APERTA",3),
+  R(2,1,"CASSONETTO_PIENO","Cassonetto della plastica pieno da 3 giorni","Piazza Duomo","IN_LAVORAZIONE",6),
+  R(3,2,"STRADA_SPORCA","Strada non spazzata da settimane, rifiuti ovunque","Via Manzoni, Centro","APERTA",2),
+  R(4,2,"CASSONETTO_ROTTO","Cassonetto dell'organico con lo sportello rotto","Corso Italia 12","CHIUSA",14),
+  R(5,3,"DISCARICA_ABUSIVA","Materiale edile scaricato in periferia","Via Garibaldi, Periferia","APERTA",1),
+  R(6,3,"ODORE_INSALUBRE","Cattivo odore persistente vicino ai cassonetti","Piazza della Repubblica","IN_LAVORAZIONE",9),
+  R(7,4,"RIFIUTI_ABBANDONATI","Materasso e mobili lasciati accanto ai cassonetti","Viale Monza 5","APERTA",4),
+  R(8,4,"ALTRO","Lavatrice abbandonata sul marciapiede","Via Padova 23","CHIUSA",20),
+  R(9,5,"CASSONETTO_PIENO","Cassonetti del vetro pieni da oltre una settimana","Via XX Settembre","APERTA",5)
+ ];
+ const badges=[
+  {id:1,nome:"Primo passo",em:"🌱",d:"Fai la tua prima segnalazione",req:"SEGNALAZIONI",s:1},{id:2,nome:"Segnalatore assiduo",em:"🔔",d:"Fai 5 segnalazioni",req:"SEGNALAZIONI",s:5},
+  {id:3,nome:"Segnalatore esperto",em:"⭐",d:"Fai 20 segnalazioni",req:"SEGNALAZIONI",s:20},{id:4,nome:"Ricercatore",em:"🔍",d:"10 ricerche nella guida al riciclo",req:"RICERCHE",s:10},
+  {id:5,nome:"Eco-studioso",em:"📚",d:"50 ricerche nella guida al riciclo",req:"RICERCHE",s:50},{id:6,nome:"100 punti",em:"💯",d:"Raggiungi 100 punti totali",req:"PUNTI_TOTALI",s:100},
+  {id:7,nome:"Cittadino verde",em:"🌿",d:"Raggiungi 500 punti totali",req:"PUNTI_TOTALI",s:500}
+ ];
+ const sfide=[
+  {id:1,t:"Segnala 3 rifiuti abbandonati",d:"Segnala 3 situazioni di rifiuti abbandonati",pt:30,ob:3,tipo:"SEGNALAZIONI",base:1,done:false},
+  {id:2,t:"Esplora il riciclo",d:"Fai 5 ricerche su come smaltire gli oggetti",pt:20,ob:5,tipo:"RICERCHE",base:2,done:false},
+  {id:3,t:"Club dei cento punti",d:"Guadagna 100 punti in una settimana",pt:50,ob:100,tipo:"PUNTI_TOTALI",base:40,done:false}
+ ];
+ return{role:"user",page:"dash",apage:"adash",users,objects,zones,reports,badges,sfide,
+  me:1,searches:7,history:[{t:"Bottiglia di plastica",w:ago(1),k:"search"},{t:"Lattina di alluminio",w:ago(2),k:"search"},{t:"Pile scariche",w:ago(4),k:"search"}],
+  recycled:[{n:"Bottiglia di plastica",w:ago(1),p:5},{n:"Giornale",w:ago(3),p:5}],
+  earned:new Set([1,6]),
+  notes:[{id:1,m:"Benvenuto in Riciclapp! Cerca un oggetto per scoprire dove buttarlo.",w:ago(6),u:false},{id:2,m:"La tua segnalazione «Cassonetto pieno» è ora in lavorazione.",w:ago(2),u:true}],
+  q:"",found:null,zone:"centro",repF:"",hOpen:false,form:null,nid:3,rid:10,oid:15,sid:4,scan:null,azone:"centro"}
+}
+let S=seed();
+const me=()=>S.users.find(u=>u.id===S.me);
+const myReports=()=>S.reports.filter(r=>r.u===S.me);
+const unread=()=>S.notes.filter(n=>n.u).length;
+function rank(){const s=S.users.slice().sort((a,b)=>b.punti-a.punti);return s.findIndex(u=>u.id===S.me)+1}
+function progress(t){
+  if(t.req==="SEGNALAZIONI"||t.tipo==="SEGNALAZIONI")return myReports().length-(t.base??0);
+  if(t.req==="RICERCHE"||t.tipo==="RICERCHE")return S.searches-(t.base?7-t.base:0)-(t.base!=null?0:0);
+  return me().punti-(t.base!=null?me().punti*0:0);
+}
+const valOf=(req)=>req==="SEGNALAZIONI"?myReports().length:req==="RICERCHE"?S.searches:me().punti;
+function note(m){S.notes.unshift({id:S.nid++,m,w:Date.now(),u:true})}
+function addPoints(n){me().punti+=n;checkProgress()}
+function checkProgress(){
+  S.badges.forEach(b=>{if(!S.earned.has(b.id)&&valOf(b.req)>=b.s){S.earned.add(b.id);note(`Hai sbloccato il badge «${b.nome}» ${b.em}`);toast(`Nuovo badge: ${b.nome} ${b.em}`)}});
+  S.sfide.forEach(s=>{
+    const v=sfidaVal(s);
+    if(!s.done&&v>=s.ob){s.done=true;me().punti+=s.pt;note(`Sfida completata: «${s.t}». +${s.pt} punti!`);toast(`Sfida completata! +${s.pt} punti`)}
+  });
+}
+function sfidaVal(s){
+  if(s.tipo==="SEGNALAZIONI")return myReports().length-1;
+  if(s.tipo==="RICERCHE")return S.searches-7+2;
+  return S.weekPts!==undefined?S.weekPts:40;
+}
+
+/* ---------- shell ---------- */
+const NAV_U=[["dash","Dashboard","dash"],["riciclo","Riciclo Smart","search"],["cal","Calendario","cal"],["seg","Segnalazioni","warn"],["game","Gamification","trophy"],["notif","Notifiche","bell"]];
+const NAV_A=[["adash","Dashboard","dash"],["aseg","Segnalazioni","warn"],["acal","Calendario","cal"],["autenti","Utenti","users"],["astat","Statistiche","chart"],["asfide","Sfide","spark"],["aogg","Oggetti Riciclo","rec"],["abadge","Badge","award"]];
+const TITLE={dash:"Dashboard",riciclo:"Riciclo Smart",cal:"Calendario",seg:"Segnalazioni",game:"Gamification",notif:"Notifiche",adash:"Admin",aseg:"Segnalazioni",acal:"Calendario",autenti:"Utenti",astat:"Statistiche",asfide:"Sfide",aogg:"Oggetti Riciclo",abadge:"Badge"};
+const cur=()=>S.role==="admin"?S.apage:S.page;
+function shell(){
+  const adm=S.role==="admin",nav=adm?NAV_A:NAV_U,pg=cur();
+  document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===S.role));
+  $("#side").innerHTML=`<div class="brand"><span class="logo">${I(IC.rec,20)}</span><div><b>Riciclapp</b><small>RICICLA · RISPARMIA · VINCI</small></div></div>
+   <nav>${nav.map(([k,l,i])=>`<button class="nv" data-act="go" data-v="${k}" ${pg===k?'aria-current="page"':""}>${I(IC[i])}${l}${k==="notif"&&unread()?`<span class="n">${unread()}</span>`:""}</button>`).join("")}</nav>
+   <div class="foot"><button class="usr" data-act="role" data-v="${adm?"user":"admin"}"><span class="av">${adm?"A":"M"}</span><span><b>${adm?"Admin Riciclapp":"Mario Rossi"}</b><small>${adm?"Vista admin":"Cittadino"} · passa a ${adm?"cittadino":"admin"} →</small></span></button><button class="nv" data-act="reset">${I(IC.exit)}Ripristina dati</button></div>`;
+  $("#top").innerHTML=`<span class="logo">${I(IC.rec,19)}</span><h1>${TITLE[pg]}</h1><button class="tbtn" data-act="scan" aria-label="Scan AI">${I(IC.spark,18)}<span class="lbl">Scan AI</span></button><button class="tbtn" data-act="go" data-v="${adm?"autenti":"dash"}" aria-label="Impostazioni">${I(IC.cog,18)}</button><button class="tbtn" data-act="go" data-v="notif" aria-label="Notifiche">${I(IC.bell,18)}${!adm&&unread()?`<span class="badge-n">${unread()}</span>`:""}</button>`;
+  const bn=adm?[["adash","Home","dash"],["aseg","Segnal.","warn"],["acal","Calend.","cal"],["autenti","Utenti","users"],["_more","Altro","more"]]:[["dash","Home","dash"],["riciclo","Riciclo","search"],["cal","Calend.","cal"],["seg","Segnal.","warn"],["_more","Altro","more"]];
+  $("#bnav").style.gridTemplateColumns=`repeat(${bn.length},1fr)`;
+  $("#bnav").innerHTML=bn.map(([k,l,i])=>`<button data-act="${k==="_more"?"more":"go"}" data-v="${k}" ${pg===k?'aria-current="page"':""}>${I(IC[i])}${l}${k==="_more"&&!adm&&unread()?`<span class="badge-n" style="top:6px;right:calc(50% - 20px)">${unread()}</span>`:""}</button>`).join("");
+}
+const cardH=(ico,cl,t,more)=>`<div class="ch"><span class="ico ${cl}">${I(IC[ico],17)}</span><h2>${t}</h2>${more||""}</div>`;
+const moreL=(v,t="Vedi tutto")=>`<button class="more" data-act="go" data-v="${v}">${t} ${I(IC.arrow,14)}</button>`;
+const empty=(ico,t,s)=>`<div class="empty"><span class="ico">${I(IC[ico],24)}</span><b>${t}</b>${s?`<small>${s}</small>`:""}</div>`;
+const catTag=c=>`<span class="tag t-${c}">${CAT[c]}</span>`;
+const stTag=s=>`<span class="tag s-${s}">${STATO[s]}</span>`;
+
+/* ---------- viste cittadino ---------- */
+function todayIdx(){return (new Date().getDay()+6)%7}
+function nextCollections(z,n=3){const z0=S.zones[z],out=[],t=todayIdx();for(let k=0;k<7&&out.length<n;k++){const i=(t+k)%7;if(z0[i])out.push({i,c:z0[i],k})}return out}
+const whenLbl=k=>k===0?"Oggi":k===1?"Domani":DAYS[(todayIdx()+k)%7];
+function vDash(){
+  const u=me(),b=S.badges.filter(x=>S.earned.has(x.id)),nx=nextCollections(u.zona,3),rs=myReports().slice(-3).reverse();
+  return `<div class="hero"><span class="big">${I(IC.rec,24)}</span><h2>Ciao, Mario!</h2><p>Benvenuto nella tua dashboard Riciclapp</p>
+   <div class="chips"><span class="hchip">${I(IC.trophy,17)}<b>${u.punti}</b> punti</span><span class="hchip">${I(IC.trend,17)}<b>#${rank()}</b> in classifica</span></div></div>
+   <div class="grid stats"><div class="card stat"><span class="ico">${I(IC.spark,20)}</span><div><b>${u.punti}</b><span>Punti totali</span></div></div><div class="card stat"><span class="ico amber">${I(IC.trophy,20)}</span><div><b>#${rank()}</b><span>Posizione</span></div></div><div class="card stat"><span class="ico purple">${I(IC.award,20)}</span><div><b>${b.length}</b><span>Badge ottenuti</span></div></div><div class="card stat"><span class="ico">${I(IC.warn,20)}</span><div><b>${myReports().length}</b><span>Segnalazioni</span></div></div></div>
+   <div class="two"><div class="card">${cardH("cal","","Prossime raccolte",moreL("cal"))}<div class="cb">${nx.map(x=>`<div class="li"><span style="width:11px;height:11px;border-radius:50%;background:${CAT_COL[x.c]};flex:none"></span><span class="grow"><b>${CAT[x.c]}</b><small>Zona ${ZONE[u.zona]}</small></span><span class="tag">${whenLbl(x.k)}</span></div>`).join("")}</div></div>
+   <div class="card">${cardH("rec","","Cronologia riciclo",moreL("riciclo"))}<div class="cb">${S.recycled.length?S.recycled.slice(0,4).map(r=>`<div class="li"><span class="grow"><b>${esc(r.n)}</b><small>${rel(r.w)}</small></span><b style="color:var(--p)">+${r.p}</b></div>`).join(""):empty("rec","Nessun riciclo ancora")}</div></div>
+   <div class="card">${cardH("warn","","Segnalazioni recenti",moreL("seg"))}<div class="cb">${rs.length?rs.map(r=>`<div class="li"><span class="grow"><b>${SEGCAT[r.tipo]}</b><small>${esc(r.ind)}</small></span>${stTag(r.stato)}</div>`).join(""):empty("warn","Nessuna segnalazione ancora")}</div></div>
+   <div class="card">${cardH("award","purple","Badge recenti",moreL("game"))}<div class="cb">${b.length?`<div class="badges" style="grid-template-columns:1fr 1fr">${b.slice(-2).map(x=>`<div class="bd"><span class="em">${x.em}</span><b>${x.nome}</b></div>`).join("")}</div>`:empty("award","Nessun badge ancora","Inizia a contribuire!")}</div></div></div>`;
+}
+function matches(q){const w=q.toLowerCase().split(/\s+/).filter(Boolean);return S.objects.filter(o=>w.every(x=>(o.nome+" "+o.kw+" "+CAT[o.cat]).toLowerCase().includes(x)))}
+function objCard(o,full){
+  return `<div class="obj"><span class="em">${o.em}</span><div style="flex:1;min-width:0"><h3>${esc(o.nome)}</h3><div style="margin:4px 0 8px">${catTag(o.cat)}</div><p style="font-size:14px">${esc(o.ist)}</p>
+  ${full?`<div class="info a"><b>${I(IC.bulb,15)} Curiosità</b>${esc(o.cur)}</div><button class="btn sm" style="margin-top:12px" data-act="recycle" data-v="${o.id}">${I(IC.ok,16)} Ho smaltito questo oggetto +5</button>`:""}</div></div>`;
+}
+function vRiciclo(){
+  const res=S.q.trim().length>=2?matches(S.q):null;
+  return `<div class="card" style="padding:14px"><label class="search">${I(IC.search,19)}<input id="q" type="search" value="${esc(S.q)}" placeholder="Cerca un oggetto: bottiglia, pile, pizza…" aria-label="Cerca un oggetto" autocomplete="off"></label></div>
+  <div class="drop" style="margin-top:12px"><span class="ico">${I(IC.up,22)}</span><p>Inquadra o carica una foto per riconoscere l'oggetto</p><small>L'AI ti dice come smaltirlo correttamente</small><button class="btn sm" data-act="scan">${I(IC.spark,16)} Scansiona con l'AI</button></div>
+  ${S.found&&!res?`<div style="margin-top:12px">${objCard(S.found,true)}</div>`:""}
+  ${res?(res.length?`<div class="grid" style="margin-top:12px">${res.map(o=>objCard(o,true)).join("")}</div>`:`<div class="card" style="margin-top:12px">${empty("search","Nessun risultato per «"+esc(S.q)+"»","Prova con un'altra parola, o scansiona una foto")}</div>`):`<div class="card" style="margin-top:12px">${cardH("rec","","Oggetti frequenti")}<div class="cb"><div class="row2">${S.objects.slice(0,8).map(o=>`<button class="chip" data-act="quick" data-v="${esc(o.nome)}">${o.em} ${esc(o.nome)}</button>`).join("")}</div></div></div>`}
+  <div class="card" style="margin-top:12px"><button class="ch" style="width:100%;text-align:left" data-act="hist"><span class="ico gray">${I(IC.search,16)}</span><h2>Cronologia ricerche e scansioni</h2><span class="tag">${S.history.length}</span><span style="transform:rotate(${S.hOpen?180:0}deg);color:var(--s5)">▾</span></button>${S.hOpen?`<div class="cb">${S.history.slice(0,8).map(h=>`<div class="li"><span class="grow"><b>${esc(h.t)}</b><small>${h.k==="scan"?"Scansione AI":"Ricerca"} · ${rel(h.w)}</small></span></div>`).join("")}</div>`:""}</div>`;
+}
+function vCal(){
+  const z=S.zone,sch=S.zones[z],nx=nextCollections(z,1)[0],t=todayIdx();
+  return `<div class="card"><div class="ch"><span class="ico">${I(IC.cal,17)}</span><h2>Calendario raccolta</h2><button class="btn out sm" data-act="dlcal">${I(IC.dl,15)}<span class="lbl2">Scarica</span></button></div><div class="cb">
+   <div class="fld" style="max-width:260px;margin-top:6px"><label for="zsel">La tua zona</label><select id="zsel" data-act="zone">${Object.entries(ZONE).map(([k,v])=>`<option value="${k}" ${k===z?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div class="days">${sch.map((c,i)=>`<div class="day ${nx&&nx.i===i?"next":""}"><span class="d">${DAYS[i]}</span>${c?`<span class="dot" style="background:${CAT_COL[c]}"></span><b style="font-size:14px">${CAT[c]}</b>`:`<span style="color:var(--s4);font-size:14px">Nessuna raccolta</span>`}${nx&&nx.i===i?`<span class="nx">${i===t?"Oggi":"Prossima"}</span>`:""}</div>`).join("")}</div>
+   <p style="font-size:13px;color:var(--s5);margin-top:14px">Esponi i contenitori dopo le 21:00 del giorno prima. Gli orari li imposta l'amministratore del Comune.</p></div></div>`;
+}
+function vSeg(){
+  const rs=myReports().slice().reverse();
+  return `<div class="card"><div class="ch"><span class="ico">${I(IC.flag,17)}</span><h2>Le mie segnalazioni</h2><button class="btn sm" data-act="newrep">${I(IC.plus,16)} Nuova</button></div><div class="cb">${rs.length?rs.map(r=>`<div class="li" style="align-items:flex-start"><span class="grow"><b>${SEGCAT[r.tipo]}</b> ${stTag(r.stato)}<small style="margin:4px 0 2px;color:var(--s6);font-size:13px">${esc(r.desc)}</small><small>📍 ${esc(r.ind)} · ${rel(r.t)}</small></span></div>`).join(""):empty("flag","Nessuna segnalazione","Crea la tua prima segnalazione")}</div></div>`;
+}
+function vGame(){
+  const lb=S.users.slice().sort((a,b)=>b.punti-a.punti);
+  return `<div class="card">${cardH("award","amber","I tuoi badge")}<div class="cb"><div class="badges">${S.badges.map(b=>{const ok=S.earned.has(b.id),v=Math.min(valOf(b.req),b.s);return `<div class="bd ${ok?"":"lock"}"><span class="em">${b.em}</span><b>${b.nome}</b><small>${b.d}</small>${ok?`<small style="color:var(--p);font-weight:700;margin-top:4px">Ottenuto ✓</small>`:`<div class="pg"><i style="width:${v/b.s*100}%"></i></div><small style="margin-top:3px">${v}/${b.s}</small>`}</div>`}).join("")}</div></div></div>
+  <div class="two"><div class="card">${cardH("spark","purple","Sfide della settimana")}<div class="cb">${S.sfide.map(s=>{const v=Math.min(sfidaVal(s),s.ob);return `<div style="padding:10px 0;border-bottom:1px solid var(--s1)"><div class="row2"><b style="font-size:14px;flex:1">${esc(s.t)}</b><span class="tag" style="background:var(--purple-bg);color:var(--purple)">+${s.pt}</span></div><div class="bar"><i style="width:${v/s.ob*100}%"></i></div><small style="color:var(--s5);font-size:12px">${v}/${s.ob}${s.done?" · Completata ✓":""}</small></div>`}).join("")}</div></div>
+  <div class="card">${cardH("trend","amber","Classifica")}<div class="cb lb">${lb.map((u,i)=>`<div class="li ${u.id===S.me?"me":""}"><span class="n">${i+1}</span><span class="av">${u.nome[0]}</span><b class="grow">${u.nome}${u.id===S.me?" (tu)":""}</b><span>${u.punti}</span></div>`).join("")}</div></div></div>`;
+}
+function vNotif(){
+  return `<div class="card"><div class="ch"><span class="ico blue">${I(IC.bell,17)}</span><h2>Notifiche</h2>${unread()?`<button class="more" data-act="readall">Segna tutte lette</button>`:""}</div><div class="cb">${S.notes.length?S.notes.map(n=>`<div class="nt ${n.u?"un":""}"><p>${esc(n.m)}<br><small>${rel(n.w)}</small></p></div>`).join(""):empty("bell","Nessuna notifica")}</div></div>`;
+}
+
+/* ---------- viste admin ---------- */
+const cnt=s=>S.reports.filter(r=>r.stato===s).length;
+function vADash(){
+  const open=S.reports.filter(r=>r.stato==="APERTA"),tot=S.reports.length,pct=tot?Math.round(cnt("CHIUSA")/tot*100):0,pts=S.users.reduce((a,u)=>a+u.punti,0);
+  return `<div class="ahero"><div class="hd"><h2>Pannello amministrazione</h2><span class="pc">${pct}% risolte</span><p>${tot} segnalazioni totali · ${S.users.length} utenti</p></div><div class="st"><div><i style="background:var(--amber)"></i>Aperte<b>${cnt("APERTA")}</b></div><div><i style="background:var(--blue)"></i>In lavorazione<b>${cnt("IN_LAVORAZIONE")}</b></div><div><i style="background:#22c55e"></i>Chiuse<b>${cnt("CHIUSA")}</b></div></div></div>
+  <div class="two t3"><button class="card lcard" data-act="go" data-v="aseg"><span class="ico">${I(IC.warn,19)}</span><b>Segnalazioni</b><span>Gestisci le segnalazioni dei cittadini</span><small><span>🟠 ${cnt("APERTA")} aperte</span><span>🔵 ${cnt("IN_LAVORAZIONE")} in corso</span></small></button>
+   <button class="card lcard" data-act="go" data-v="autenti"><span class="ico">${I(IC.users,19)}</span><b>Utenti</b><span>Visualizza e gestisci gli account</span><small>${S.users.length} utenti registrati</small></button>
+   <button class="card lcard" data-act="go" data-v="acal"><span class="ico">${I(IC.cal,19)}</span><b>Calendario</b><span>Gestisci il calendario di raccolta</span><small>${new Date().toLocaleDateString("it-IT",{month:"long",year:"numeric"})}</small></button></div>
+  <div class="two t21"><div class="card">${cardH("warn","amber","Segnalazioni aperte",moreL("aseg"))}<div class="cb">${open.length?open.slice(0,5).map(r=>`<div class="li"><span class="grow"><b>${SEGCAT[r.tipo]}</b><small>${esc(r.ind)} · ${rel(r.t)}</small></span><button class="btn sm out" data-act="take" data-v="${r.id}">Prendi in carico</button></div>`).join(""):empty("ok","Nessuna segnalazione aperta","Tutte le segnalazioni sono state gestite")}</div></div>
+   <div class="card">${cardH("pin","","In sintesi")}<div class="cb"><div class="mini" style="margin-bottom:10px"><div style="grid-column:1/-1"><small>Segnalazioni</small><b>${tot}</b><div class="bar"><i style="width:${pct}%"></i></div></div><div><small>Utenti</small><b>${S.users.length}</b></div><div><small>Punti</small><b>${pts}</b></div><div><small>Risoluzione</small><b>${pct}%</b></div><div><small>Aperte ora</small><b>${cnt("APERTA")}</b></div></div></div></div></div>`;
+}
+function vASeg(){
+  const list=S.reports.filter(r=>!S.repF||r.stato===S.repF).slice().reverse();
+  const f=(v,l)=>`<button class="chip" data-act="repf" data-v="${v}" aria-pressed="${S.repF===v}">${l}</button>`;
+  return `<div class="flt">${f("","Tutte ("+S.reports.length+")")}${f("APERTA","Aperte ("+cnt("APERTA")+")")}${f("IN_LAVORAZIONE","In lavorazione ("+cnt("IN_LAVORAZIONE")+")")}${f("CHIUSA","Chiuse ("+cnt("CHIUSA")+")")}</div>
+  <div class="grid">${list.map(r=>{const u=S.users.find(x=>x.id===r.u);return `<div class="card rep"><h3>${SEGCAT[r.tipo]} ${stTag(r.stato)}</h3><p>${esc(r.desc)}</p><div class="meta">📍 ${esc(r.ind)} · ${esc(u.nome)} · ${rel(r.t)}</div>
+   <div class="row2"><label for="st${r.id}" style="font-size:13px;font-weight:600">Stato</label><select class="sel" id="st${r.id}" data-act="stato" data-v="${r.id}">${Object.entries(STATO).map(([k,v])=>`<option value="${k}" ${k===r.stato?"selected":""}>${v}</option>`).join("")}</select></div></div>`}).join("")}</div>`;
+}
+function vACal(){
+  const z=S.azone,sch=S.zones[z];
+  return `<div class="card"><div class="ch"><span class="ico">${I(IC.cal,17)}</span><h2>Calendario di raccolta</h2></div><div class="cb"><div class="fld" style="max-width:260px;margin-top:6px"><label for="az">Zona</label><select id="az" data-act="azone">${Object.entries(ZONE).map(([k,v])=>`<option value="${k}" ${k===z?"selected":""}>${v}</option>`).join("")}</select></div>
+  <div class="days">${sch.map((c,i)=>`<div class="day"><span class="d">${DAYS[i]}</span><select class="sel" style="flex:1" data-act="sched" data-i="${i}" aria-label="Raccolta ${DAYS[i]}"><option value="">Nessuna raccolta</option>${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${k===c?"selected":""}>${v}</option>`).join("")}</select></div>`).join("")}</div><p style="font-size:13px;color:var(--s5);margin-top:12px">Le modifiche si vedono subito nel calendario dei cittadini di questa zona.</p></div></div>`;
+}
+function vAUtenti(){
+  const u=S.users.slice().sort((a,b)=>b.punti-a.punti);
+  return `<div class="card"><div class="ch"><span class="ico">${I(IC.users,17)}</span><h2>Utenti</h2><span class="tag">${u.length}</span></div><div class="cb dsk"><table class="tbl"><thead><tr><th>Utente</th><th>Zona</th><th>Segnalazioni</th><th>Punti</th></tr></thead><tbody>${u.map(x=>`<tr><td><span style="display:flex;align-items:center;gap:10px"><span class="av">${x.nome[0]}</span><b>${x.nome}</b></span></td><td>${ZONE[x.zona]}</td><td>${S.reports.filter(r=>r.u===x.id).length}</td><td><b>${x.punti}</b></td></tr>`).join("")}</tbody></table></div>
+  <div class="cb mobl">${u.map(x=>`<div class="li"><span class="av">${x.nome[0]}</span><span class="grow"><b>${x.nome}</b><small>${ZONE[x.zona]} · ${S.reports.filter(r=>r.u===x.id).length} segnalazioni</small></span><b>${x.punti}</b></div>`).join("")}</div></div>`;
+}
+function vAStat(){
+  const byT={};Object.keys(SEGCAT).forEach(k=>byT[k]=S.reports.filter(r=>r.tipo===k).length);const mx=Math.max(1,...Object.values(byT));
+  const byZ={};Object.keys(ZONE).forEach(k=>byZ[k]=S.users.filter(u=>u.zona===k).length);const mz=Math.max(1,...Object.values(byZ));
+  const pts=S.users.reduce((a,u)=>a+u.punti,0),tot=S.reports.length;
+  return `<div class="grid stats"><div class="card stat"><span class="ico amber">${I(IC.warn,20)}</span><div><b>${tot}</b><span>Segnalazioni</span></div></div><div class="card stat"><span class="ico blue">${I(IC.users,20)}</span><div><b>${S.users.length}</b><span>Utenti</span></div></div><div class="card stat"><span class="ico">${I(IC.trophy,20)}</span><div><b>${pts}</b><span>Punti distribuiti</span></div></div><div class="card stat"><span class="ico">${I(IC.ok,20)}</span><div><b>${tot?Math.round(cnt("CHIUSA")/tot*100):0}%</b><span>Risoluzione</span></div></div></div>
+  <div class="two"><div class="card">${cardH("chart","","Segnalazioni per tipo")}<div class="cb">${Object.entries(byT).map(([k,v])=>`<div class="hb"><span>${SEGCAT[k]}</span><div class="bar"><i style="width:${v/mx*100}%"></i></div><b>${v}</b></div>`).join("")}</div></div>
+  <div class="card">${cardH("users","blue","Utenti per zona")}<div class="cb">${Object.entries(byZ).map(([k,v])=>`<div class="hb"><span>${ZONE[k]}</span><div class="bar"><i style="width:${v/mz*100}%;background:var(--blue)"></i></div><b>${v}</b></div>`).join("")}</div></div></div>`;
+}
+function vASfide(){
+  return `<div class="card"><div class="ch"><span class="ico purple">${I(IC.spark,17)}</span><h2>Sfide</h2><button class="btn sm" data-act="newsfida">${I(IC.plus,16)} Nuova</button></div><div class="cb">${S.sfide.map(s=>`<div class="li" style="align-items:flex-start"><span class="grow"><b>${esc(s.t)}</b><small style="font-size:13px;color:var(--s6)">${esc(s.d)}</small><small>Obiettivo ${s.ob} · tipo ${s.tipo.toLowerCase().replace("_"," ")}</small></span><span class="tag" style="background:var(--purple-bg);color:var(--purple)">+${s.pt} punti</span></div>`).join("")}</div></div>`;
+}
+function vAOgg(){
+  return `<div class="card"><div class="ch"><span class="ico">${I(IC.rec,17)}</span><h2>Oggetti del riciclo</h2><button class="btn sm" data-act="newogg">${I(IC.plus,16)} Nuovo</button></div><div class="cb">${S.objects.map(o=>`<div class="li"><span style="font-size:24px">${o.em}</span><span class="grow"><b>${esc(o.nome)}</b><small>${esc(o.ist.slice(0,70))}…</small></span>${catTag(o.cat)}</div>`).join("")}<p style="font-size:13px;color:var(--s5);margin-top:10px">Gli oggetti che aggiungi compaiono subito nella ricerca dei cittadini.</p></div></div>`;
+}
+function vABadge(){
+  return `<div class="card">${cardH("award","amber","Badge")}<div class="cb"><div class="badges">${S.badges.map(b=>`<div class="bd"><span class="em">${b.em}</span><b>${b.nome}</b><small>${b.d}</small><small style="margin-top:4px;color:var(--p);font-weight:600">Soglia ${b.s}</small></div>`).join("")}</div></div></div>`;
+}
+const VIEWS={dash:vDash,riciclo:vRiciclo,cal:vCal,seg:vSeg,game:vGame,notif:vNotif,adash:vADash,aseg:vASeg,acal:vACal,autenti:vAUtenti,astat:vAStat,asfide:vASfide,aogg:vAOgg,abadge:vABadge};
+function render(){
+  const q=document.activeElement&&document.activeElement.id==="q"?document.activeElement.selectionStart:null;
+  shell();$("#page").innerHTML=VIEWS[cur()]();
+  if(q!=null){const i=$("#q");if(i){i.focus();i.setSelectionRange(q,q)}}
+}
+
+/* ---------- fogli ---------- */
+function openSheet(t,body){const s=$("#sheet");s.innerHTML=`<div class="sh-h"><h2>${t}</h2><button class="x" data-act="close" aria-label="Chiudi">✕</button></div>${body}`;requestAnimationFrame(()=>s.classList.add("on"));$("#scrim").classList.add("on")}
+function closeSheet(){$("#sheet").classList.remove("on");$("#scrim").classList.remove("on");S.form=null;S.scan=null}
+function repSheet(err=""){
+  const f=S.form||{tipo:"CASSONETTO_PIENO",desc:"",ind:""};S.form=f;
+  openSheet("Nuova segnalazione",`<form id="fRep" novalidate><div class="fld"><label for="rt">Categoria</label><select id="rt">${Object.entries(SEGCAT).map(([k,v])=>`<option value="${k}" ${k===f.tipo?"selected":""}>${v}</option>`).join("")}</select></div>
+   <div class="fld"><label for="rd">Descrizione</label><textarea id="rd" placeholder="Cosa hai visto?">${esc(f.desc)}</textarea></div>
+   <div class="fld"><label for="ri">Indirizzo</label><div style="display:flex;gap:8px"><input id="ri" value="${esc(f.ind)}" placeholder="Es. Via Verdi 5" autocomplete="off"><button type="button" class="btn out sm" data-act="geo" style="flex:none">${I(IC.pin,16)}</button></div></div>
+   ${err?`<div class="err" role="alert">${err}</div>`:""}<button class="btn full" type="submit">Invia segnalazione</button></form>`);
+}
+function scanSheet(){
+  const sc=S.scan||(S.scan={pick:null,state:"idle",res:null});
+  const SAMPLES=[["🥫","Lattina",6],["🔋","Pile",8],["🍕","Scatola pizza",11]];
+  const r=sc.res;
+  openSheet("Scan AI",`<p style="font-size:14px;color:var(--s5);margin-bottom:12px">Demo: scegli una foto di esempio, l'AI riconosce l'oggetto.</p>
+   <div class="vf ${sc.state==="run"?"on":""}" aria-hidden="true">${sc.pick?SAMPLES.find(s=>s[2]===sc.pick)[0]:"📷"}<i></i></div>
+   <div class="pick">${SAMPLES.map(s=>`<button data-act="scpick" data-v="${s[2]}" aria-pressed="${sc.pick===s[2]}"><span>${s[0]}</span>${s[1]}</button>`).join("")}</div>
+   ${r?`<div style="margin-bottom:12px"><div class="row2" style="margin-bottom:8px"><span class="tag" style="background:var(--p-bg);color:var(--p-dark)">Riconosciuto al ${r.conf}%</span></div>${objCard(r.o,false)}<div class="info a"><b>${I(IC.bulb,15)} Curiosità</b>${esc(r.o.cur)}</div></div>`:""}
+   <button class="btn full" data-act="${r?"scdone":"scgo"}" ${(!sc.pick||sc.state==="run")?"disabled":""}>${sc.state==="run"?"Analisi in corso…":r?"Chiudi":"Analizza la foto"}</button>`);
+}
+
+/* ---------- azioni ---------- */
+function doSearch(term,kind="search"){
+  S.searches++;S.history.unshift({t:term,w:Date.now(),k:kind});addPoints(0);
+}
+document.addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]");if(!el||el.tagName==="SELECT")return;
+  const a=el.dataset.act,v=el.dataset.v;
+  switch(a){
+   case"role":closeSheet();S.role=v;window.scrollTo(0,0);render();break;
+   case"reset":closeSheet();S=seed();render();toast("Dati di esempio ripristinati");break;
+   case"go":closeSheet();if(S.role==="admin")S.apage=v;else S.page=v;window.scrollTo(0,0);render();break;
+   case"more":{const nav=S.role==="admin"?NAV_A:NAV_U,shown=S.role==="admin"?["adash","aseg","acal","autenti"]:["dash","riciclo","cal","seg"];
+     openSheet("Altro",`<div class="grid">${nav.filter(n=>!shown.includes(n[0])).map(n=>`<button class="card" style="display:flex;align-items:center;gap:12px;padding:14px;text-align:left" data-act="go" data-v="${n[0]}"><span class="ico">${I(IC[n[2]],18)}</span><b style="flex:1">${n[1]}</b>${n[0]==="notif"&&unread()?`<span class="badge-n" style="position:static">${unread()}</span>`:""}</button>`).join("")}<button class="card" style="display:flex;align-items:center;gap:12px;padding:14px;text-align:left" data-act="reset"><span class="ico gray">${I(IC.exit,18)}</span><b>Ripristina dati</b></button></div>`);break}
+   case"close":closeSheet();break;
+   case"quick":S.q=v;render();break;
+   case"hist":S.hOpen=!S.hOpen;render();break;
+   case"recycle":{const o=S.objects.find(x=>x.id==v);S.recycled.unshift({n:o.nome,w:Date.now(),p:5});S.weekPts=(S.weekPts??40)+5;addPoints(5);toast(`+5 punti per «${o.nome}» ♻️`);render();break}
+   case"dlcal":toast("Calendario scaricato (demo)");break;
+   case"newrep":S.form=null;repSheet();break;
+   case"geo":{const i=$("#ri");i.value="Via Dante 18, Centro (posizione rilevata)";break}
+   case"readall":S.notes.forEach(n=>n.u=false);render();break;
+   case"scan":S.scan=null;scanSheet();break;
+   case"scpick":S.scan.pick=+v;S.scan.res=null;scanSheet();break;
+   case"scgo":{S.scan.state="run";scanSheet();setTimeout(()=>{if(!S.scan)return;const o=S.objects.find(x=>x.id===S.scan.pick);S.scan.state="idle";S.scan.res={o,conf:93+(o.id%5)};S.found=o;S.q="";doSearch(o.nome,"scan");scanSheet();render()},1400);break}
+   case"scdone":S.page="riciclo";closeSheet();render();break;
+   case"repf":S.repF=v;render();break;
+   case"take":{const r=S.reports.find(x=>x.id==v);setStato(r,"IN_LAVORAZIONE");render();break}
+   case"newsfida":openSheet("Nuova sfida",`<form id="fSfida" novalidate><div class="fld"><label for="sf1">Titolo</label><input id="sf1" placeholder="Es. Differenzia per una settimana"></div><div class="g2" style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="fld"><label for="sf2">Obiettivo</label><input id="sf2" inputmode="numeric" value="5"></div><div class="fld"><label for="sf3">Punti premio</label><input id="sf3" inputmode="numeric" value="25"></div></div><div id="ferr"></div><button class="btn full" type="submit">Crea sfida</button></form>`);break;
+   case"newogg":openSheet("Nuovo oggetto",`<form id="fOgg" novalidate><div class="fld"><label for="o1">Nome</label><input id="o1" placeholder="Es. Tappi di sughero"></div><div class="fld"><label for="o2">Categoria</label><select id="o2">${Object.entries(CAT).map(([k,v])=>`<option value="${k}">${v}</option>`).join("")}</select></div><div class="fld"><label for="o3">Come smaltirlo</label><textarea id="o3"></textarea></div><div class="fld"><label for="o4">Curiosità</label><input id="o4"></div><div id="ferr"></div><button class="btn full" type="submit">Aggiungi oggetto</button></form>`);break;
+  }
+});
+function setStato(r,st){
+  const old=r.stato;if(old===st)return;r.stato=st;
+  const u=S.users.find(x=>x.id===r.u);
+  if(r.u===S.me){note(`La tua segnalazione «${SEGCAT[r.tipo]}» è ora ${STATO[st].toLowerCase()}.`);if(st==="CHIUSA"){me().punti+=10;note("Segnalazione risolta: +10 punti per il tuo contributo!");checkProgress()}}
+  else if(st==="CHIUSA")u.punti+=10;
+  toast(`Stato aggiornato: ${STATO[st]}${r.u===S.me?" · il cittadino riceve la notifica":""}`);
+}
+document.addEventListener("change",e=>{
+  const el=e.target.closest("select[data-act]");if(!el)return;const a=el.dataset.act;
+  if(a==="zone"){S.zone=el.value;render()}
+  else if(a==="azone"){S.azone=el.value;render()}
+  else if(a==="sched"){S.zones[S.azone][+el.dataset.i]=el.value||null;toast("Calendario aggiornato");render()}
+  else if(a==="stato"){const r=S.reports.find(x=>x.id==el.dataset.v);setStato(r,el.value);render()}
+});
+let qT;document.addEventListener("input",e=>{
+  if(e.target.id!=="q")return;S.q=e.target.value;S.found=null;render();
+  clearTimeout(qT);qT=setTimeout(()=>{const q=S.q.trim();if(q.length>=3&&matches(q).length){doSearch(q);render()}},900);
+});
+document.addEventListener("submit",e=>{
+  e.preventDefault();const id=e.target.id;
+  if(id==="fRep"){
+    const f=S.form;f.tipo=$("#rt").value;f.desc=$("#rd").value.trim();f.ind=$("#ri").value.trim();
+    if(f.desc.length<5||f.ind.length<3)return repSheet("Inserisci una breve descrizione (almeno 5 caratteri) e l'indirizzo.");
+    S.reports.push({id:S.rid++,u:S.me,tipo:f.tipo,desc:f.desc,ind:f.ind,stato:"APERTA",t:Date.now()});
+    me().punti+=10;S.weekPts=(S.weekPts??40)+10;closeSheet();checkProgress();render();toast("Segnalazione inviata, +10 punti");
+  }else if(id==="fSfida"){
+    const t=$("#sf1").value.trim(),ob=Number($("#sf2").value),pt=Number($("#sf3").value);
+    if(t.length<3||!Number.isInteger(ob)||ob<1||!Number.isInteger(pt)||pt<1)return $("#ferr").innerHTML=`<div class="err" role="alert">Titolo, obiettivo e punti devono essere compilati con numeri interi positivi.</div>`;
+    S.sfide.push({id:S.sid++,t,d:t,pt,ob,tipo:"RICERCHE",base:S.searches-7+2,done:false});closeSheet();render();toast("Sfida creata");
+  }else if(id==="fOgg"){
+    const n=$("#o1").value.trim(),ist=$("#o3").value.trim();
+    if(n.length<3||ist.length<5)return $("#ferr").innerHTML=`<div class="err" role="alert">Inserisci il nome e le istruzioni di smaltimento.</div>`;
+    S.objects.push({id:S.oid++,nome:n,em:"♻️",cat:$("#o2").value,ist,cur:$("#o4").value.trim()||"Differenziare bene fa la differenza.",kw:n.toLowerCase()});closeSheet();render();toast(`«${n}» aggiunto: ora i cittadini lo trovano nella ricerca`);
+  }
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+render();
+</script>
+</body>
+</html>
