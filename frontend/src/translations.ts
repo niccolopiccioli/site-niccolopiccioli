@@ -84,6 +84,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       demo: 'Apri il sito',
       code: 'Codice',
       empty: 'Nessun progetto trovato. Prova un’altra ricerca.',
+      nextTitle: 'Il prossimo può essere il tuo.',
+      nextDesc: 'SaaS, e-commerce, booking o sito vetrina: dal concept al deploy, live e misurabile.',
+      nextCta: 'Parliamone',
     },
     contact: {
       kicker: 'Contatti',
@@ -193,6 +196,9 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
       demo: 'Open site',
       code: 'Code',
       empty: 'No projects found. Try another search.',
+      nextTitle: 'The next one could be yours.',
+      nextDesc: 'SaaS, e-commerce, booking or showcase site: from concept to deploy, live and measurable.',
+      nextCta: "Let's talk",
     },
     contact: {
       kicker: 'Contact',

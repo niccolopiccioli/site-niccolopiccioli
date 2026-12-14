@@ -117,7 +117,7 @@ main { position: relative; }
 .px-badge, .num-pill, .chip, .tag,
 .btn-pixel, .btn-pixel::before,
 .px-input-box, .px-input-box::before,
-.np-mark, .card-icon, .to-top, .to-top::before {
+.np-mark, .card-icon, .to-top, .to-top::before, .preview {
   clip-path: polygon(
     0 calc(var(--s) * 2), var(--s) calc(var(--s) * 2), var(--s) var(--s), calc(var(--s) * 2) var(--s), calc(var(--s) * 2) 0,
     calc(100% - var(--s) * 2) 0, calc(100% - var(--s) * 2) var(--s), calc(100% - var(--s)) var(--s), calc(100% - var(--s)) calc(var(--s) * 2), 100% calc(var(--s) * 2),
@@ -698,6 +698,7 @@ button:hover:not(:disabled) > .nudge-right { translate: 4px 0; }
 }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
 .filters .chip { font-size: 14px; padding: 8px 14px; }
+.chip-count { font-family: var(--mono); font-size: 11.5px; opacity: 0.6; margin-left: 2px; }
 .group-label { display: flex; align-items: center; gap: 10px; color: var(--muted); margin-bottom: 18px; }
 .group-label svg { width: 11px; height: 11px; }
 
@@ -709,8 +710,50 @@ button:hover:not(:disabled) > .nudge-right { translate: 4px 0; }
 }
 @media (min-width: 1040px) { .projects-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
-.project-card { display: flex; flex-direction: column; gap: 14px; min-height: 280px; }
-.project-card.featured { min-height: 300px; }
+.project-card { display: flex; flex-direction: column; gap: 14px; }
+.project-card h3 { margin-top: 4px; }
+.project-card:not(.featured) h3 { font-size: 1.3rem; }
+.project-card:not(.featured) p {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Anteprima: finestra browser pixel con lo screenshot del sito live */
+.preview {
+  --s: 3px;
+  display: block;
+  margin-bottom: 6px;
+  padding: 0 4px 4px;
+  background: var(--ink);
+  text-decoration: none;
+}
+.v-ink .preview { background: #2c3d6b; }
+.preview-bar { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 6px; }
+.preview-bar i { width: 7px; height: 7px; background: #d08a5e; flex: none; }
+.preview-bar i:nth-child(2) { background: #dcb27a; }
+.preview-bar i:nth-child(3) { background: #9fbf8a; }
+.preview-bar .mono {
+  margin-left: 8px;
+  font-size: 11px;
+  color: var(--on-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.preview-shot { display: block; overflow: hidden; aspect-ratio: 16 / 10; background: var(--sand); }
+.preview-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover .preview-shot img { transform: scale(1.04); }
+}
 .project-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); }
 .v-ink .project-meta { color: var(--on-ink-2); }
 .v-blue .project-meta { color: #2a4396; }
@@ -720,9 +763,16 @@ button:hover:not(:disabled) > .nudge-right { translate: 4px 0; }
 .v-blue.project-card p { color: #22315a; }
 .project-links { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; margin-top: auto; padding-top: 6px; }
 .projects-empty { text-align: center; color: var(--muted); }
+.next-card { justify-content: center; min-height: 260px; }
+.next-card h3 { font-size: clamp(1.5rem, 2.4vw, 1.9rem); max-width: 14ch; }
+.next-card .project-links { margin-top: 8px; }
+.next-sparkle { width: 18px; height: 18px; animation: twinkle 2.6s ease-in-out infinite; }
+a:hover > .nudge-right { translate: 4px 0; }
 
 /* Input pixel: bordo inchiostro a scalini + ombra netta sul wrapper */
-.px-input { filter: drop-shadow(3px 3px 0 var(--ink)); flex: 0 1 400px; min-width: 0; }
+.px-input { filter: drop-shadow(3px 3px 0 var(--ink)); flex: none; min-width: 0; }
+/* in riga (desktop) la ricerca ha una larghezza base; in colonna no, altrimenti diventa alta 400px */
+@media (min-width: 960px) { .toolbar .px-input { flex: 0 1 400px; } }
 .px-input-box {
   --s: 3px;
   --bw: 2px;

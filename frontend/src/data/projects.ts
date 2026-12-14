@@ -1,4 +1,4 @@
-import { Language, ProjectCategory } from '../types';
+import { Language, ProjectCategory, ProjectItem } from '../types';
 
 export interface ProjectRecord {
   slug: string;
@@ -166,7 +166,7 @@ export const PROJECTS: ProjectRecord[] = [
   },
 ];
 
-export function getProjects(lang: Language) {
+export function getProjects(lang: Language): ProjectItem[] {
   return PROJECTS.map((p) => ({
     slug: p.slug,
     title: p.title[lang],
@@ -176,6 +176,7 @@ export function getProjects(lang: Language) {
     github: p.github,
     category: p.category,
     featured: p.featured,
+    preview: `/previews/${p.slug}.webp`,
   }));
 }
 

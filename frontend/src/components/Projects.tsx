@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { FiArrowUpRight, FiGithub, FiSearch } from 'react-icons/fi';
+import { FiArrowRight, FiArrowUpRight, FiGithub, FiSearch } from 'react-icons/fi';
+import { scrollToSection } from '../utils/scroll';
 import { useTranslation } from '../context/LanguageContext';
 import { EASE, fadeRise, popIn, staggerParent, trackSpot, viewportOnce } from '../motion/shared';
 import SplitText from '../motion/SplitText';
@@ -38,7 +39,34 @@ const Projects: React.FC = () => {
 
   const showSections = filter === 'all' && query.trim() === '';
   const featured = filtered.filter((p) => p.featured);
-  const rest = filtered.filter((p) => !p.featured);
+  // il resto ordinato per categoria, così i progetti simili stanno vicini
+  const rest = filtered
+    .filter((p) => !p.featured)
+    .sort((a, b) => PROJECT_CATEGORIES.indexOf(a.category) - PROJECT_CATEGORIES.indexOf(b.category));
+  const countOf = (cat: ProjectCategory) => all.filter((p) => p.category === cat).length;
+
+  /** Anteprima del sito in una finestra browser pixel (decorativa: il link vero è il bottone). */
+  const preview = (p: ProjectItem) => {
+    const host = p.demo ? new URL(p.demo).host : p.slug;
+    const inner = (
+      <>
+        <span className="preview-bar">
+          <i /><i /><i />
+          <span className="mono">{host}</span>
+        </span>
+        <span className="preview-shot">
+          <img src={p.preview} alt="" width={960} height={600} loading="lazy" decoding="async" />
+        </span>
+      </>
+    );
+    return p.demo ? (
+      <a className="preview" href={p.demo} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
+        {inner}
+      </a>
+    ) : (
+      <span className="preview" aria-hidden="true">{inner}</span>
+    );
+  };
 
   const card = (p: ProjectItem, variant: string, isFeatured = false) => (
     <motion.article
@@ -54,6 +82,7 @@ const Projects: React.FC = () => {
       whileHover={reduce ? undefined : { y: -4, transition: { duration: 0.3, ease: EASE } }}
     >
       <span className="spot" aria-hidden="true" />
+      {preview(p)}
       <div className="project-meta">
         <span className="mono">{p.category}</span>
         <span className="live mono">
@@ -83,12 +112,39 @@ const Projects: React.FC = () => {
     </motion.article>
   );
 
-  const grid = (cards: ProjectItem[], className: string, featuredGrid = false) => (
+  /** Card finale che chiude la griglia e porta ai contatti. */
+  const nextCard = (
+    <motion.article
+      key="next"
+      className="project-card next-card px-frame v-blue"
+      variants={fadeRise}
+      initial={reduce ? false : 'hidden'}
+      whileInView="show"
+      viewport={viewportOnce}
+    >
+      <PixelArt grid={SPARKLE} palette={PALETTE} className="next-sparkle" />
+      <h3>{t('projects.nextTitle') as string}</h3>
+      <p>{t('projects.nextDesc') as string}</p>
+      <div className="project-links">
+        <a
+          href="#contact"
+          className="btn-primary btn-sm"
+          onClick={(e) => { e.preventDefault(); scrollToSection('contact'); }}
+        >
+          {t('projects.nextCta') as string}
+          <FiArrowRight size={15} aria-hidden="true" className="nudge-right" />
+        </a>
+      </div>
+    </motion.article>
+  );
+
+  const grid = (cards: ProjectItem[], className: string, featuredGrid = false, withNext = false) => (
     <motion.div className={className} layout={!reduce}>
       <AnimatePresence mode="popLayout">
         {cards.map((p, i) =>
           card(p, featuredGrid ? FEATURED_VARIANTS[i % FEATURED_VARIANTS.length] : 'v-light', featuredGrid)
         )}
+        {withNext && nextCard}
       </AnimatePresence>
     </motion.div>
   );
@@ -147,6 +203,7 @@ const Projects: React.FC = () => {
               onClick={() => setFilter('all')}
             >
               {t('projects.all') as string}
+              <span className="chip-count">{all.length}</span>
             </button>
             {categories.map((cat) => (
               <button
@@ -157,6 +214,7 @@ const Projects: React.FC = () => {
                 onClick={() => setFilter(cat)}
               >
                 {cat}
+                <span className="chip-count">{countOf(cat)}</span>
               </button>
             ))}
           </div>
@@ -170,7 +228,7 @@ const Projects: React.FC = () => {
               {label(t('projects.featuredLabel') as string)}
               {grid(featured, 'featured-grid', true)}
               {label(t('projects.allLabel') as string)}
-              {grid(rest, 'projects-grid')}
+              {grid(rest, 'projects-grid', false, true)}
             </>
           ) : (
             grid(filtered, 'projects-grid')

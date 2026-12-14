@@ -32,6 +32,8 @@ export interface ProjectItem {
   github: string | null;
   category: ProjectCategory;
   featured?: boolean;
+  /** Screenshot del sito live in public/previews (960x600 WebP). */
+  preview: string;
 }
 
 export interface HeroStrings {
@@ -77,6 +79,9 @@ export interface TranslationSchema {
     demo: string;
     code: string;
     empty: string;
+    nextTitle: string;
+    nextDesc: string;
+    nextCta: string;
   };
   contact: Record<string, string>;
   footer: Record<string, string>;
