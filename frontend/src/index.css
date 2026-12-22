@@ -1090,6 +1090,125 @@ a:hover > .nudge-right { translate: 4px 0; }
 .to-top:focus-visible { outline: none; color: var(--ink); }
 .to-top:focus-visible::before { background: var(--cream); }
 
+/* ============ Un sito, ogni schermo ============ */
+/* Scena: .showcase-frame è sticky, quindi nessun antenato deve avere transform/filter. */
+.showcase-track { position: relative; }
+.showcase-frame { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+/* parte sempre visibile anche con la barra del browser aperta: non cambia mentre la barra va e viene */
+.showcase-view { position: absolute; inset: 0 0 auto; height: 100vh; height: 100svh; pointer-events: none; }
+.showcase-over { z-index: 3; }
+.showcase-head { display: flex; flex-direction: column; gap: 4px; }
+.showcase-head h2 { margin-top: 16px; }
+.desk { position: absolute; top: 0; left: 0; transform-origin: 0 0; will-change: transform; }
+.desk-art { position: absolute; top: 0; left: 0; max-width: none; image-rendering: pixelated; }
+.desk-screen { position: absolute; max-width: none; }
+/* padding = PAD in DeviceShowcase.tsx; lo sfondo quasi invisibile tiene il margine dentro il livello */
+.device { position: absolute; top: 0; left: 0; padding: 4px; background: rgba(248, 243, 233, 0.004); transform-origin: 0 0; will-change: transform; container-type: inline-size; }
+.device-side span { display: block; width: 100%; height: 100%; background: #152440; }
+.device-side.light span { background: #93a8b9; }
+/* ombra piatta, come nel resto della pixel art */
+.device-shadow { position: absolute; inset: 4px; translate: 2.6cqw 2.6cqw; background: rgba(14, 27, 61, 0.2); }
+.showcase-top { position: absolute; inset: calc(var(--nav-h) + 28px) 0 auto; }
+.showcase-cards { position: absolute; inset: auto 0 clamp(28px, 7vh, 72px); display: grid; align-items: end; }
+.showcase-card { grid-area: 1 / 1; width: 300px; }
+.showcase-card h3 { margin-top: 16px; }
+.showcase-card p { margin-top: 8px; color: var(--text-2); }
+.showcase-frame.side .showcase-head { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 40px; }
+.showcase-frame.side .showcase-head h2 { white-space: nowrap; }
+.showcase-frame.side .showcase-head .section-lead { max-width: 40ch; margin-top: 0; font-size: 1rem; }
+@media (min-width: 960px) {
+  .showcase.section .showcase-head { flex-direction: row; justify-content: space-between; align-items: flex-end; gap: 40px; }
+  .showcase.section .showcase-head h2 { white-space: nowrap; }
+  .showcase.section .showcase-head .section-lead { max-width: 40ch; margin-top: 0; font-size: 1rem; }
+}
+/* telefono in verticale: testo sotto, con lo spazio a destra per il pulsante "torna su" */
+.showcase-frame.tall .showcase-top { top: calc(var(--nav-h) + 24px); }
+.showcase-frame.tall .showcase-head .section-lead { margin-top: 12px; font-size: 1rem; }
+.showcase-frame.tall .showcase-cards { bottom: 20px; }
+.showcase-frame.tall .showcase-card { width: min(100% - 60px, 420px); }
+.showcase-frame.tall .showcase-card .px-frame { padding: 18px 20px; }
+.showcase-frame.tall .showcase-card h3 { margin-top: 10px; }
+.showcase-frame.tall .showcase-card p { margin-top: 4px; line-height: 1.45; }
+/* telefono in orizzontale */
+@media (max-height: 479px) {
+  .showcase-frame.side .showcase-top { top: calc(var(--nav-h) + 10px); }
+  .showcase-frame.side .showcase-head h2 { margin-top: 8px; font-size: 1.9rem; }
+  .showcase-frame.side .showcase-head .section-lead { font-size: 0.85rem; line-height: 1.4; }
+  .showcase-frame.side .showcase-cards { bottom: 14px; }
+  .showcase-frame.side .showcase-card { width: 232px; }
+  .showcase-frame.side .showcase-card .px-frame { padding: 14px 16px; }
+  .showcase-frame.side .showcase-card h3 { margin-top: 8px; font-size: 1.1rem; }
+  .showcase-frame.side .showcase-card p { margin-top: 4px; font-size: 0.85rem; line-height: 1.4; }
+}
+
+/* Dispositivi in pixel art: tutto in cqw, --p è il lato di un pixel (come DEVICE_CLIP in DeviceShowcase.tsx) */
+.device-face { position: relative; }
+.device-outline, .device-bezel { position: absolute; background: #0a1426; }
+.device-outline { inset: 0; }
+.device-bezel { inset: var(--p); background: #152440; }
+.device-screen { position: relative; overflow: hidden; background: #fff; }
+.device-screen img { width: 100%; height: auto; }
+.device-face.phone { --p: 1.45cqw; padding: calc(var(--p) * 3); }
+.device-face.tablet { --p: 1.009cqw; padding: calc(var(--p) * 4); }
+/* riflesso: fascia chiara in alto a sinistra che sfuma a scacchiera */
+.device-face { --bezel: #24395a; --shine: #5b7596; }
+.device-face.phone { --bezel: #152440; --shine: #48607f; }
+.device-face.phone .device-bezel, .device-face.tablet .device-bezel {
+  background:
+    linear-gradient(var(--shine), var(--shine)) 0 0 / var(--p) 46% no-repeat,
+    linear-gradient(var(--shine), var(--shine)) 0 0 / 52% var(--p) no-repeat,
+    var(--bezel);
+}
+.device-face.tablet .device-bezel::after, .device-face.desktop .device-bezel::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(var(--p) * 50);
+  width: calc(var(--p) * 10);
+  height: calc(var(--p) * 2);
+  background: repeating-conic-gradient(var(--shine) 0 25%, var(--bezel) 0 50%) 0 0 / calc(var(--p) * 2) calc(var(--p) * 2);
+}
+.device-status { display: block; position: relative; aspect-ratio: 390 / 44; }
+.device-status i { position: absolute; top: calc(var(--p) * -1); left: 50%; width: calc(var(--p) * 20); height: calc(var(--p) * 5); margin-left: calc(var(--p) * -10); background: #152440; }
+
+/* Movimento ridotto */
+.showcase-stack { display: grid; gap: 64px; margin-top: 48px; }
+.showcase-item { container-type: inline-size; isolation: isolate; width: 100%; margin-inline: auto; }
+.showcase-item.desktop { max-width: 760px; }
+.showcase-item.tablet { max-width: 440px; }
+.showcase-item.phone { max-width: 270px; }
+.showcase-item figcaption { margin-top: 24px; text-align: center; }
+.showcase-item.desktop figcaption { margin-top: calc(13cqw + 24px); }
+.showcase-item figcaption p { margin-top: 8px; color: var(--text-2); text-wrap: balance; }
+.device-face.desktop { --p: 0.72cqw; padding: calc(var(--p) * 5) calc(var(--p) * 5) calc(var(--p) * 16); }
+.device-face.desktop .device-bezel {
+  background:
+    linear-gradient(#0a1426, #0a1426) 0 calc(100% - var(--p) * 10) / 100% var(--p) no-repeat,
+    linear-gradient(#bccbd4, #bccbd4) 0 100% / calc(var(--p) * 30) calc(var(--p) * 10) no-repeat,
+    linear-gradient(#d9e2e6, #d9e2e6) 0 100% / 100% calc(var(--p) * 10) no-repeat,
+    #152440;
+}
+.device-face.desktop .device-bezel::after {
+  top: auto;
+  bottom: 0;
+  left: calc(var(--p) * 30);
+  width: calc(var(--p) * 12);
+  height: calc(var(--p) * 10);
+  background: repeating-conic-gradient(#bccbd4 0 25%, #d9e2e6 0 50%) 0 0 / calc(var(--p) * 2) calc(var(--p) * 2);
+}
+.device-face.desktop::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: calc(100% - var(--p));
+  left: 50%;
+  width: 28cqw;
+  height: 13cqw;
+  margin-left: -14cqw;
+  background: linear-gradient(#8ea4b6 0 22%, #bccbd4 22% 86%, #0a1426 86%);
+  clip-path: polygon(16% 0, 84% 0, 84% 40%, 88% 40%, 88% 62%, 93% 62%, 93% 78%, 100% 78%, 100% 100%, 0 100%, 0 78%, 7% 78%, 7% 62%, 12% 62%, 12% 40%, 16% 40%);
+}
+
 /* ============ Movimento ridotto ============ */
 @media (prefers-reduced-motion: reduce) {
   .marquee-track { animation: none; flex-wrap: wrap; flex: 1; }

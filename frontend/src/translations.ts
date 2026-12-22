@@ -99,6 +99,24 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         cta: 'Scrivimi dal sito',
       },
     },
+    showcase: {
+      kicker: 'Su ogni schermo',
+      titleMuted: 'Un sito solo,',
+      title: 'ogni schermo.',
+      lead: 'RewindDrop è un e-shop che ho costruito io. Eccolo su computer, tablet e telefono: cambia lo spazio, non il sito.',
+      steps: {
+        laptop: { title: 'Sul portatile', desc: 'Menu completo in alto e collezione in primo piano.' },
+        monitor: { title: 'Sullo schermo grande', desc: 'La foto si allarga e le categorie stanno tutte in fila.' },
+        phone: { title: 'Sul telefono', desc: 'Testi leggibili e pulsanti comodi da premere con il pollice.' },
+        tablet: { title: 'Sul tablet', desc: 'La collezione in alto e le categorie subito sotto.' },
+      },
+      alts: {
+        laptop: 'Il negozio RewindDrop su un portatile',
+        monitor: 'Il negozio RewindDrop su un monitor',
+        phone: 'Il negozio RewindDrop su un telefono',
+        tablet: 'Il negozio RewindDrop su un tablet',
+      },
+    },
     process: {
       kicker: 'Come lavoro',
       titleMuted: 'Dall’idea al sito online,',
@@ -290,6 +308,24 @@ export const TRANSLATIONS: Record<Language, TranslationSchema> = {
         talk: 'Let’s talk.',
         emailLabel: 'Email',
         cta: 'Write to me from the site',
+      },
+    },
+    showcase: {
+      kicker: 'On every screen',
+      titleMuted: 'One site,',
+      title: 'every screen.',
+      lead: 'RewindDrop is an e-shop I built. Here it is on computer, tablet and phone: the space changes, the site doesn’t.',
+      steps: {
+        laptop: { title: 'On a laptop', desc: 'Full menu at the top, with the collection front and center.' },
+        monitor: { title: 'On a big screen', desc: 'The photo widens and the categories all sit in one row.' },
+        phone: { title: 'On a phone', desc: 'Readable text and buttons that are easy to press with a thumb.' },
+        tablet: { title: 'On a tablet', desc: 'The collection at the top and the categories right below.' },
+      },
+      alts: {
+        laptop: 'The RewindDrop shop on a laptop',
+        monitor: 'The RewindDrop shop on a monitor',
+        phone: 'The RewindDrop shop on a phone',
+        tablet: 'The RewindDrop shop on a tablet',
       },
     },
     process: {

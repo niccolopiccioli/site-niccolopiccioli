@@ -88,6 +88,17 @@ export interface ServicesStrings {
   };
 }
 
+type ShowcaseDevice = 'laptop' | 'monitor' | 'phone' | 'tablet';
+
+export interface ShowcaseStrings {
+  kicker: string;
+  titleMuted: string;
+  title: string;
+  lead: string;
+  steps: Record<ShowcaseDevice, { title: string; desc: string }>;
+  alts: Record<ShowcaseDevice, string>;
+}
+
 export interface ProcessStrings {
   kicker: string;
   titleMuted: string;
@@ -112,6 +123,7 @@ export interface TranslationSchema {
   ticker: string[];
   about: AboutStrings;
   services: ServicesStrings;
+  showcase: ShowcaseStrings;
   process: ProcessStrings;
   faq: FaqStrings;
   skills: { title: string; kicker: string; lead: string; list: Skill[] };
