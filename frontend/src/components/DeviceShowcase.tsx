@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
 import type { MotionValue } from 'framer-motion';
 import { useTranslation } from '../context/LanguageContext';
 import { fadeRise, popIn, staggerParent, viewportOnce } from '../motion/shared';
@@ -61,7 +61,8 @@ const CARDS: { key: 'laptop' | 'monitor' | 'phone' | 'tablet'; at: Window4 }[] =
 ];
 
 const NAV_H = 48;
-const SCENE_QUERY = '(prefers-reduced-motion: no-preference)';
+/** Telefono in verticale: distanza tra titolo e scrivania, che stanno insieme come un blocco unico. */
+const TALL_GAP = 36;
 
 const ramp = (v: number, from: number, to: number) => {
   const t = Math.min(1, Math.max(0, (v - from) / (to - from)));
@@ -77,7 +78,8 @@ interface Cam { x: number; y: number; z: number }
 interface View { vw: number; vh: number; headH: number; cardH: number }
 /** Dove si ferma il dispositivo alzato: centro e ingombro massimo. */
 interface Spot { cx: number; cy: number; w: number; h: number }
-interface Layout { cams: Cam[]; spot: Spot }
+/** headTop: posizione del titolo quando non basta quella di index.css (telefono in verticale). */
+interface Layout { cams: Cam[]; spot: Spot; headTop?: number }
 
 /** Schermo largo: testo a sinistra e dispositivo a destra. Altrimenti (telefono in verticale) testo sotto. */
 const isWide = ({ vw, vh }: View) => vw >= 960 || vw > vh * 1.15;
@@ -93,12 +95,14 @@ function getLayout(view: View): Layout {
     const to = vh - 20 - cardH - 16;
     const mid = (from + to) / 2;
     const room = to - from;
-    const headEnd = NAV_H + 24 + headH;
-    const wide = focus(672, 369, vw / 2, headEnd + (vh - headEnd) * 0.46, Math.min(vw / 1230, (vh - headEnd - 32) / 492));
+    // come su computer: scrivania intera subito sotto al titolo, il tutto centrato nello schermo
+    const wideZ = Math.min(vw / 1230, (vh - NAV_H - 24 - headH - TALL_GAP - 32) / 492);
+    const headTop = NAV_H + Math.max(24, (vh - NAV_H - headH - TALL_GAP - 492 * wideZ) / 2);
+    const wide = focus(672, 369, vw / 2, headTop + headH + TALL_GAP + 246 * wideZ, wideZ);
     const laptop = focus(421, 436, vw / 2, mid, Math.min((vw * 0.96) / 316, room / 256));
     const monitor = focus(841, 315, vw / 2, mid, Math.min((vw * 0.94) / 457, room / 390));
     const devices = focus(1112, 525, vw / 2, to - room * 0.1, Math.min(vw / 400, room / 300));
-    return { cams: [wide, laptop, monitor, devices, wide], spot: { cx: vw / 2, cy: mid, w: vw * 0.86, h: room } };
+    return { cams: [wide, laptop, monitor, devices, wide], spot: { cx: vw / 2, cy: mid, w: vw * 0.86, h: room }, headTop };
   }
 
   const midY = (NAV_H + vh) / 2;
@@ -134,31 +138,18 @@ function camAt(cams: Cam[], v: number): Cam {
   return cam;
 }
 
-function useMediaQuery(query: string) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const mq = window.matchMedia(query);
-    const update = () => setMatches(mq.matches);
-    update();
-    mq.addEventListener('change', update);
-    return () => mq.removeEventListener('change', update);
-  }, [query]);
-  return matches;
-}
-
 /* ---------- Dispositivi in pixel art (disegnati in CSS, nitidi a ogni dimensione) ---------- */
-type DeviceKind = 'phone' | 'tablet' | 'desktop';
+type DeviceKind = 'phone' | 'tablet';
 
 /** Lato di un "pixel" della cornice (come --p in index.css) e profilo degli angoli. */
 const DEVICE_CLIP: Record<DeviceKind, string> = {
   phone: steppedClip('round', '1.45cqw'),
   tablet: steppedClip('soft', '1.009cqw'),
-  desktop: steppedClip('soft', '0.72cqw'),
 };
 const NOTCH_CLIP = steppedClip('nick', '1.45cqw');
 
 const DeviceScreen: React.FC<{ kind: DeviceKind; alt: string; style?: React.CSSProperties }> = ({ kind, alt, style }) => {
-  const shot = SHOTS[kind === 'desktop' ? 'monitor' : kind];
+  const shot = SHOTS[kind];
   return (
     <div className="device-screen" style={style}>
       {kind === 'phone' && <span className="device-status" aria-hidden="true"><i style={{ clipPath: NOTCH_CLIP }} /></span>}
@@ -293,7 +284,7 @@ const Head: React.FC<{ s: ShowcaseStrings }> = ({ s }) => {
   );
 };
 
-/** Scena ferma sullo schermo, su computer e telefono: tutto è funzione dello scroll (quindi reversibile). */
+/** Scena ferma sullo schermo, uguale su ogni dispositivo: tutto è funzione dello scroll (quindi reversibile). */
 const Scene: React.FC<{ s: ShowcaseStrings }> = ({ s }) => {
   const track = useRef<HTMLDivElement>(null);
   const viewRef = useRef<HTMLDivElement>(null);
@@ -318,11 +309,15 @@ const Scene: React.FC<{ s: ShowcaseStrings }> = ({ s }) => {
   }, []);
 
   const { scrollYProgress } = useScroll({ target: track, offset: ['start start', 'end end'] });
-  const time = useTransform(scrollYProgress, (p) => p * LENGTH);
+  // lo zoom c'è anche con movimento ridotto (scelta del titolare): lì Lenis è spento e la rotella va a scatti,
+  // quindi la scena insegue lo scroll con una molla senza rimbalzo
+  const reduce = useReducedMotion();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 100, damping: 20, restDelta: 0.00005, restSpeed: 0.0005 });
+  const time = useTransform(reduce ? smoothProgress : scrollYProgress, (p) => p * LENGTH);
 
   const { vw, vh } = view;
   const layout = getLayout(view);
-  const { cams } = layout;
+  const { cams, headTop } = layout;
   // il piano è impaginato alla scala massima: durante lo zoom si riduce soltanto, quindi resta nitido
   // ed è un numero intero di pixel fisici per pixel dell'illustrazione, così la griglia resta regolare
   const dpr = window.devicePixelRatio || 1;
@@ -358,7 +353,7 @@ const Scene: React.FC<{ s: ShowcaseStrings }> = ({ s }) => {
         </motion.div>
         <RisingDevice kind="tablet" alt={s.alts.tablet} move={TABLET_MOVE} {...rising} />
         <RisingDevice kind="phone" alt={s.alts.phone} move={PHONE_MOVE} {...rising} />
-        <motion.div ref={headRef} className="container showcase-top" style={{ opacity: headOpacity }}>
+        <motion.div ref={headRef} className="container showcase-top" style={{ opacity: headOpacity, top: headTop }}>
           <Head s={s} />
         </motion.div>
         <div className="showcase-view showcase-over">
@@ -373,31 +368,11 @@ const Scene: React.FC<{ s: ShowcaseStrings }> = ({ s }) => {
   );
 };
 
-/** Movimento ridotto: i tre dispositivi uno sotto l'altro, senza blocco né zoom. */
-const Stack: React.FC<{ s: ShowcaseStrings }> = ({ s }) => (
-  <div className="container">
-    <Head s={s} />
-    <div className="showcase-stack">
-      {([['desktop', 'monitor'], ['tablet', 'tablet'], ['phone', 'phone']] as const).map(([kind, key]) => (
-        <figure key={key} className={`showcase-item ${kind}`}>
-          <DeviceFace kind={kind} alt={s.alts[key]} />
-          <figcaption>
-            <h3>{s.steps[key].title}</h3>
-            <p>{s.steps[key].desc}</p>
-          </figcaption>
-        </figure>
-      ))}
-    </div>
-  </div>
-);
-
 const DeviceShowcase: React.FC = () => {
   const { t } = useTranslation();
-  const s = t('showcase') as ShowcaseStrings;
-  const scene = useMediaQuery(SCENE_QUERY);
   return (
-    <section id="showcase" className={scene ? 'showcase' : 'section showcase'}>
-      {scene ? <Scene s={s} /> : <Stack s={s} />}
+    <section id="showcase" className="showcase">
+      <Scene s={t('showcase') as ShowcaseStrings} />
     </section>
   );
 };
